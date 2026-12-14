@@ -277,6 +277,11 @@ body{padding:0;margin:0;overscroll-behavior:none}
 /* Lift the three timeline tracks slightly so the audio-add lane stays visible. */
 .timeline-inner .track{transform:translateY(-8px)!important;}
 
+
+/* Reduce only the layer and audio tracks; keep the original video track at its current height. */
+.timeline-inner .track:not(.video-track) .lane{height:18px!important;}
+.timeline-inner .track:not(.video-track) .audio-clip{height:14px!important;margin:0!important;}
+
 /* Hide the editing icon strip below the timeline while keeping its controls in the DOM. */
 .tool-panel{display:none!important;}
 </style>
