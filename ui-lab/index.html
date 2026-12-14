@@ -215,6 +215,20 @@ body{padding:0;margin:0;overscroll-behavior:none}
 .bottom-tools{grid-template-columns:repeat(5,minmax(0,1fr));}
 
 
+
+/* Restore the timeline layout that aligned the first clip with the fixed playhead. */
+.timeline-inner{direction:ltr!important;}
+.timeline-inner .track{direction:ltr!important;}
+.timeline-inner .track .lane{direction:ltr!important;}
+.timeline-inner .track .video-clip{left:0!important;right:auto!important;}
+.timeline-inner .track .audio-clip{margin-left:0!important;margin-right:0!important;}
+.timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
+.timeline-inner .track-name{position:absolute!important;left:-55px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:36px!important;text-align:center!important;}
+.timeline-inner .track .lane{position:relative!important;display:block!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;margin:0!important;direction:ltr!important;}
+.timeline-inner .track .video-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;margin:0!important;}
+.timeline-inner .track .audio-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;}
+.timeline-inner .track .empty{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;}
+.timeline-viewport>.timeline-scroll{padding-left:0!important;padding-right:0!important;}
 </style>
 </head>
 <body>
