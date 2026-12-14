@@ -132,7 +132,7 @@ input[type=file]{display:none}
       const maxScroll = clipEndScroll();
       const progress = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
       const nextTime = Math.max(0, Math.min(currentVideo.duration, progress * currentVideo.duration));
-      if (Math.abs(currentVideo.currentTime - nextTime) > 0.04) currentVideo.currentTime = nextTime;
+      if (Math.abs(currentVideo.currentTime - nextTime) > 0.008) currentVideo.currentTime = nextTime;
     });
   }
 
@@ -188,7 +188,7 @@ input[type=file]{display:none}
       video.className = 'preview-video';
       video.src = activeUrl;
       video.playsInline = true;
-      video.preload = 'metadata';
+      video.preload = 'auto';
       video.muted = false;
       currentVideo = video;
       video.addEventListener('ended', () => {
