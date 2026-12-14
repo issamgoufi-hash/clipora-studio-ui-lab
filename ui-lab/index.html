@@ -1,48 +1,49 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#08090d">
-<title>Clipora Studio — Clean Preview</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08090d"><title>Clipora Studio</title>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08090d}
-body{height:100dvh;display:flex;justify-content:center;color:#f5f6fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-.app{width:min(100%,520px);height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;background:#08090d}
-.preview-frame{position:relative;width:min(52.4vw,371px);aspect-ratio:9/16;height:auto;max-height:calc(100dvh - 180px);margin-top:10.4vh;flex:none;background:#000;border:1px solid #292d38;border-radius:3px;overflow:hidden}
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08090d}body{height:100dvh;display:flex;justify-content:center;color:#f5f6fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.app{width:min(100%,520px);height:100dvh;display:flex;flex-direction:column;align-items:center;padding:0;background:#08090d}
+.preview-frame{position:relative;width:min(52.4vw,371px);aspect-ratio:9/16;max-height:calc(100dvh - 180px);margin-top:10.4vh;flex:none;background:#000;border:1px solid #292d38;overflow:hidden}
+.preview-media{width:100%;height:100%;display:block;object-fit:contain;background:#000}
 .preview-controls{width:100%;height:42px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 12px;direction:ltr;color:#f4f4f6}
 .control-btn{width:34px;height:40px;padding:0;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
-.control-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.control-btn.play svg{width:28px;height:28px}
-.control-btn:active{opacity:.65}
-.timeline-area{position:relative;width:100%;height:24vh;min-height:160px;flex:none;margin-top:0;background:transparent;overflow:visible}
-.playhead{position:absolute;left:50%;top:0;height:100%;width:2px;background:#fff;box-shadow:0 0 5px #ffffff88;transform:translateX(-50%);pointer-events:none}
-
-@media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}}
-</style>
-</head>
-<body>
-<main class="app">
-  <section class="preview-frame" aria-label="شاشة معاينة الفيديو"></section>
-  <nav class="preview-controls" aria-label="أزرار المعاينة">
-    <button class="control-btn" type="button" aria-label="تراجع" title="تراجع"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14"/></svg></button>
-    <button class="control-btn" type="button" aria-label="إعادة" title="إعادة"><svg viewBox="0 0 24 24"><path d="m15 4 5 5-5 5"/><path d="M20 9h-9a7 7 0 0 0 0 14"/></svg></button>
-    <button class="control-btn" type="button" aria-label="تراكب" title="تراكب"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="13" rx="1"/><path d="M8 8h13v13H8z"/></svg><span style="font-size:9px;line-height:1">OFF</span></button>
-    <button class="control-btn play" id="previewPlay" type="button" aria-label="تشغيل" title="تشغيل"><svg id="playIcon" viewBox="0 0 24 24"><path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/></svg></button>
-    <button class="control-btn" id="previewFullscreen" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
-  </nav>
-  <section class="timeline-area" aria-label="موشر منتصف المسار">
-    <div class="playhead" aria-hidden="true"></div>
-  </section>
-</main>
+.control-btn svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.control-btn.play svg{width:28px;height:28px}
+.timeline-area{position:relative;width:100%;height:24vh;min-height:160px;flex:none;padding-top:12px;overflow:hidden}
+.media-track{width:100%;height:68px;overflow-x:auto;overflow-y:hidden;direction:ltr;display:flex;align-items:stretch;scrollbar-width:none;touch-action:pan-x;overscroll-behavior-x:contain;background:#17191f}
+.media-track::-webkit-scrollbar{display:none}.track-spacer{height:100%;flex:none;width:50vw}
+.media-items{height:100%;display:flex;flex:none;gap:2px}
+.media-clip{height:100%;flex:none;padding:0;border:1px solid #393d48;background:#08090d;overflow:hidden}
+.media-clip img,.media-clip video{width:100%;height:100%;object-fit:cover;display:block}
+.media-clip.active{border:2px solid #35c8ee}
+.add-media{position:absolute;z-index:3;right:8px;top:17px;width:42px;height:58px;border:0;border-radius:7px;background:#f4f4f6;color:#15171c;display:grid;place-items:center}
+.add-media svg{width:27px;height:27px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}#mediaInput{display:none}
+.playhead{position:absolute;z-index:4;left:50%;top:0;height:100%;width:2px;background:#fff;box-shadow:0 0 5px #ffffff88;transform:translateX(-50%);pointer-events:none}
+@media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}.track-spacer{width:260px}}
+</style></head><body><main class="app">
+<section class="preview-frame" id="previewFrame" aria-label="شاشة معاينة الفيديو"></section>
+<nav class="preview-controls" aria-label="أزرار المعاينة">
+<button class="control-btn" type="button" aria-label="تراجع"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h9a7 7 0 0 1 0 14"/></svg></button>
+<button class="control-btn" type="button" aria-label="إعادة"><svg viewBox="0 0 24 24"><path d="m15 4 5 5-5 5M20 9h-9a7 7 0 0 0 0 14"/></svg></button>
+<button class="control-btn" type="button" aria-label="تراكب"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="13" rx="1"/><path d="M8 8h13v13H8z"/></svg><span style="font-size:9px">OFF</span></button>
+<button class="control-btn play" id="previewPlay" type="button" aria-label="تشغيل"><svg id="playIcon" viewBox="0 0 24 24"><path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/></svg></button>
+<button class="control-btn" id="previewFullscreen" type="button" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+</nav>
+<section class="timeline-area" aria-label="مسار الوسائط">
+<div class="media-track" id="mediaTrack"><div class="track-spacer"></div><div class="media-items" id="mediaItems"></div><div class="track-spacer"></div></div>
+<button class="add-media" id="addMedia" type="button" aria-label="إضافة فيديو أو صورة"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<input id="mediaInput" type="file" accept="video/*,image/*" multiple>
+<div class="playhead" aria-hidden="true"></div></section></main>
 <script>
-const playButton=document.getElementById('previewPlay');
-const playIcon=document.getElementById('playIcon');
-let previewIsPlaying=false;
-playButton.addEventListener('click',()=>{previewIsPlaying=!previewIsPlaying;playButton.setAttribute('aria-label',previewIsPlaying?'إيقاف مؤقت':'تشغيل');playIcon.innerHTML=previewIsPlaying?'<path d="M7 4h4v16H7zM15 4h4v16h-4z" fill="currentColor" stroke="none"/>':'<path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/>';});
-document.getElementById('previewFullscreen').addEventListener('click',()=>{const frame=document.querySelector('.preview-frame');if(!document.fullscreenElement){frame.requestFullscreen?.();}else{document.exitFullscreen?.();}});
-</script>
-</body>
-</html>
+const input=document.getElementById('mediaInput'),itemsEl=document.getElementById('mediaItems'),track=document.getElementById('mediaTrack'),frame=document.getElementById('previewFrame'),playBtn=document.getElementById('previewPlay'),playIcon=document.getElementById('playIcon');
+const items=[];const pxPerSecond=48;let activeIndex=-1,isPlaying=false,scrubbing=false,raf=0;
+document.getElementById('addMedia').addEventListener('click',()=>input.click());
+function setPlayIcon(){playBtn.setAttribute('aria-label',isPlaying?'إيقاف مؤقت':'تشغيل');playIcon.innerHTML=isPlaying?'<path d="M7 4h4v16H7zM15 4h4v16h-4z" fill="currentColor" stroke="none"/>':'<path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/>'}
+function showItem(i){if(i<0||i>=items.length)return;activeIndex=i;const it=items[i];frame.replaceChildren();const el=document.createElement(it.kind==='video'?'video':'img');el.className='preview-media';el.src=it.url;if(it.kind==='video'){el.playsInline=true;el.preload='auto';el.muted=true;}else el.alt=it.file.name;frame.appendChild(el);[...itemsEl.children].forEach((n,j)=>n.classList.toggle('active',j===i));}
+input.addEventListener('change',async()=>{const files=[...input.files].filter(f=>f.type.startsWith('video/')||f.type.startsWith('image/'));for(const file of files){const url=URL.createObjectURL(file),kind=file.type.startsWith('video/')?'video':'image';let duration=3;if(kind==='video')duration=await new Promise(resolve=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>resolve(Number.isFinite(v.duration)&&v.duration>0?v.duration:3);v.onerror=()=>resolve(3);v.src=url;});const item={file,url,kind,duration};items.push(item);const clip=document.createElement('div');clip.className='media-clip';clip.style.width=Math.max(52,duration*pxPerSecond)+'px';const thumb=document.createElement(kind==='video'?'video':'img');thumb.src=url;if(kind==='video'){thumb.muted=true;thumb.preload='metadata';thumb.playsInline=true;}else thumb.alt=file.name;clip.appendChild(thumb);itemsEl.appendChild(clip);}if(activeIndex<0&&items.length)showItem(0);input.value='';});
+function scrub(){const x=track.scrollLeft+track.clientWidth/2-track.clientWidth/2;let t=Math.max(0,x/pxPerSecond),sum=0,index=0;while(index<items.length-1&&t>=sum+items[index].duration){sum+=items[index].duration;index++;}if(index>=items.length)return;const it=items[index],local=Math.max(0,Math.min(it.duration,t-sum));if(activeIndex!==index)showItem(index);const v=frame.querySelector('video');if(v){if(!v.paused)v.pause();const target=Math.min(local,Math.max(0,(v.duration||it.duration)-0.03));if(Math.abs(v.currentTime-target)>.025){try{v.currentTime=target}catch(e){}}}isPlaying=false;setPlayIcon();}
+function scheduleScrub(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;scrub()})}
+track.addEventListener('pointerdown',()=>{scrubbing=true;const v=frame.querySelector('video');if(v)v.pause();isPlaying=false;setPlayIcon();});
+track.addEventListener('scroll',scheduleScrub,{passive:true});window.addEventListener('pointerup',()=>{scrubbing=false});
+playBtn.addEventListener('click',()=>{const v=frame.querySelector('video');if(!v)return;if(v.paused){v.play().then(()=>{isPlaying=true;setPlayIcon()}).catch(()=>{});}else{v.pause();isPlaying=false;setPlayIcon();}});
+document.getElementById('previewFullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)frame.requestFullscreen?.();else document.exitFullscreen?.();});
+</script></body></html>
