@@ -22,7 +22,7 @@ input[type=file]{display:none}
 .timeline-track{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
 .timeline-track::-webkit-scrollbar{display:none}
 .timeline-track.dragging{cursor:grabbing}
-.track-content{height:100%;min-width:100%;display:flex;align-items:center;padding-left:50%;padding-right:72px}
+.track-content{height:100%;min-width:100%;display:flex;align-items:center;padding-left:50%;padding-right:50%}
 .video-clip{height:48px;min-width:170px;flex:none;border:1px solid #a8f05a;border-radius:5px;background:linear-gradient(135deg,#27351d,#172018);color:#f5f6fa;display:flex;align-items:center;gap:8px;padding:0 10px;overflow:hidden;white-space:nowrap;font-size:11px}
 .video-clip .clip-icon{font-size:17px;color:#b9f779}
 .video-clip .clip-name{overflow:hidden;text-overflow:ellipsis}
@@ -100,12 +100,33 @@ input[type=file]{display:none}
   const playToggle = document.getElementById('play-toggle');
   let activeUrl = null;
   let currentVideo = null;
+  let isScrubbing = false;
+  let playFrame = 0;
+  const pixelsPerSecond = 42;
+
+  function syncTimelineToVideo() {
+    if (!currentVideo || isScrubbing) return;
+    track.scrollLeft = currentVideo.currentTime * pixelsPerSecond;
+    if (!currentVideo.paused && !currentVideo.ended) playFrame = requestAnimationFrame(syncTimelineToVideo);
+  }
+
+  function syncVideoToTimeline() {
+    if (!currentVideo || !Number.isFinite(currentVideo.duration)) return;
+    const nextTime = Math.max(0, Math.min(currentVideo.duration, track.scrollLeft / pixelsPerSecond));
+    if (Math.abs(currentVideo.currentTime - nextTime) > 0.025) currentVideo.currentTime = nextTime;
+  }
+
+  track.addEventListener('scroll', () => {
+    if (isScrubbing) syncVideoToTimeline();
+  }, { passive: true });
 
   playToggle.addEventListener('click', async () => {
     if (!currentVideo) return;
     if (currentVideo.paused) {
       try {
         await currentVideo.play();
+        cancelAnimationFrame(playFrame);
+        playFrame = requestAnimationFrame(syncTimelineToVideo);
         playToggle.textContent = 'Ⅱ';
         playToggle.setAttribute('aria-label', 'إيقاف مؤقت');
       } catch (error) {
@@ -114,6 +135,7 @@ input[type=file]{display:none}
       }
     } else {
       currentVideo.pause();
+      cancelAnimationFrame(playFrame);
       playToggle.textContent = '▶';
       playToggle.setAttribute('aria-label', 'تشغيل');
     }
@@ -124,7 +146,7 @@ input[type=file]{display:none}
     if (!file || (!file.type.startsWith('video/') && !file.type.startsWith('image/'))) return;
     if (activeUrl) URL.revokeObjectURL(activeUrl);
     activeUrl = URL.createObjectURL(file);
-    if (currentVideo) { currentVideo.pause(); currentVideo.removeAttribute('src'); currentVideo.load(); currentVideo = null; }
+    if (currentVideo) { currentVideo.pause(); cancelAnimationFrame(playFrame); currentVideo.removeAttribute('src'); currentVideo.load(); currentVideo = null; }
     playToggle.textContent = '▶';
     playToggle.setAttribute('aria-label', 'تشغيل');
     frame.querySelector('.preview-video, .preview-image')?.remove();
@@ -166,9 +188,11 @@ input[type=file]{display:none}
       frame.classList.add('has-video');
       video.addEventListener('loadedmetadata', () => {
         const duration = Number.isFinite(video.duration) ? video.duration : 0;
-        clip.style.width = Math.max(170, Math.min(900, duration * 42)) + 'px';
+        clip.style.width = Math.max(170, duration * pixelsPerSecond) + 'px';
         time.textContent = formatTime(duration);
         durationLabel.textContent = formatTime(duration);
+        track.scrollLeft = 0;
+        currentVideo.currentTime = 0;
       }, { once: true });
       video.load();
     } else {
@@ -195,15 +219,34 @@ input[type=file]{display:none}
   let dragging = false, startX = 0, startScroll = 0;
   track.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    dragging = true; startX = event.clientX; startScroll = track.scrollLeft;
-    track.classList.add('dragging'); track.setPointerCapture(event.pointerId);
+    if (!currentVideo) return;
+    currentVideo.pause();
+    cancelAnimationFrame(playFrame);
+    playToggle.textContent = '▶';
+    playToggle.setAttribute('aria-label', 'تشغيل');
+    dragging = true;
+    isScrubbing = true;
+    startX = event.clientX;
+    startScroll = track.scrollLeft;
+    track.classList.add('dragging');
+    track.setPointerCapture(event.pointerId);
+    syncVideoToTimeline();
   });
   track.addEventListener('pointermove', event => {
-    if (dragging) track.scrollLeft = startScroll - (event.clientX - startX);
+    if (!dragging) return;
+    track.scrollLeft = startScroll - (event.clientX - startX);
+    syncVideoToTimeline();
   });
-  const stopDrag = () => { dragging = false; track.classList.remove('dragging'); };
+  const stopDrag = () => {
+    if (!dragging) return;
+    dragging = false;
+    track.classList.remove('dragging');
+    syncVideoToTimeline();
+    isScrubbing = false;
+  };
   track.addEventListener('pointerup', stopDrag);
   track.addEventListener('pointercancel', stopDrag);
+  currentVideo?.addEventListener('timeupdate', syncTimelineToVideo);
 })();
 </script>
 </body>
