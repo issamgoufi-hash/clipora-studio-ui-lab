@@ -306,7 +306,11 @@ function showScrubFrame(time){
  const frame=before&&Math.abs(before.time-time)<=Math.abs(after.time-time)?before:after;
  // Never freeze on an old cached frame when this part of the timeline is not decoded yet.
  if(!frame||!frame.image||Math.abs(frame.time-time)>.075)return false;
- const canvas=$('scrubPreview'),ctx=canvas.getContext('2d');
+ const canvas=$('scrubPreview');
+ // Match the cached frame's native dimensions so portrait video never shrinks
+ // inside the fixed preview while the timeline is being scrubbed.
+ if(canvas.width!==frame.image.width||canvas.height!==frame.image.height){canvas.width=frame.image.width;canvas.height=frame.image.height;}
+ const ctx=canvas.getContext('2d');
  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0,canvas.width,canvas.height);
  canvas.style.display='block';video.style.opacity='0';
  return true;
