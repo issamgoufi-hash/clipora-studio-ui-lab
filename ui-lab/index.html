@@ -356,7 +356,7 @@ function setAudioTrack(blob,name,kind){
  $('audioClip').style.width='100%';$('audioClip').title=name;
  $('audioClipName').textContent=name;
  $('audioClipName').title=name;
- video.muted=true;
+ if(kind==='extracted')video.muted=true;
  drawWave();
  toast(kind==='extracted'?'تم استخراج الصوت وإضافته إلى المسار':'تمت إضافة الملف الصوتي إلى المسار');
 }
@@ -411,6 +411,7 @@ $('audioFromVideoFile').onchange=async e=>{
  }catch(error){
   toast(error&&error.message?error.message:'فشل استخراج الصوت من الفيديو');
  }finally{
+  try{if(recorder&&recorder.state==='recording')recorder.stop()}catch(_){}
   try{extractor.pause();extractor.removeAttribute('src');extractor.load()}catch(_){}
   try{if(sourceNode)sourceNode.disconnect()}catch(_){}
   try{if(context)await context.close()}catch(_){}
