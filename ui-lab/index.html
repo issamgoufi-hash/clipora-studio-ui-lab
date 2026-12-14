@@ -12,7 +12,7 @@ html,body{margin:0;width:100%;height:100%;min-height:0;overflow:hidden;backgroun
 body{height:100dvh;min-height:0;overflow:hidden;padding:0}
 button{font:inherit;color:inherit}
 input[type=file]{display:none}
-.editor-controls{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:7px}
+.editor-controls{position:relative;width:100%;margin-top:8px;display:flex;flex-direction:column;gap:7px}
 .preview-actions{width:100%;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;color:#d5d7df}
 .preview-actions button{width:42px;height:42px;border:0;background:transparent;color:inherit;font-size:25px}
 .timeline-ruler{height:28px;display:flex;align-items:center;justify-content:space-around;color:#858b99;font-size:11px;direction:ltr;border-bottom:1px solid #222630;font-variant-numeric:tabular-nums}
@@ -27,7 +27,7 @@ input[type=file]{display:none}
 .video-clip .clip-icon{font-size:17px;color:#b9f779}
 .video-clip .clip-name{overflow:hidden;text-overflow:ellipsis}
 .video-clip .clip-duration{margin-left:auto;color:#c5d0b8;font-variant-numeric:tabular-nums}
-.timeline-playhead{position:absolute;z-index:3;left:50%;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 5px #fff9;pointer-events:none}
+.timeline-playhead{position:absolute;z-index:4;left:50%;top:0;bottom:17px;width:2px;background:#fff;box-shadow:0 0 5px #fff9;pointer-events:none;transform:translateX(-50%)}
 .timeline-playhead:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid #fff}
 .timeline-empty{position:absolute;inset:0;display:grid;place-items:center;color:#777e8e;font-size:10px;pointer-events:none}
 .timeline-caption{display:flex;justify-content:space-between;color:#747b8b;font-size:10px;padding:0 2px}
@@ -48,9 +48,6 @@ input[type=file]{display:none}
 .preview-icon{width:48px;height:48px;border:1px solid #343844;border-radius:50%;display:grid;place-items:center;color:#aeb3c0;font-size:21px}
 .preview-placeholder strong{font-size:12px;font-weight:650;color:#aeb3c0}
 .preview-placeholder span{font-size:10px;color:#666d7b}
-.center-marker{position:absolute;z-index:2;top:50%;left:50%;height:54px;width:1px;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 5px #fff8;pointer-events:none}
-.center-marker:before,.center-marker:after{content:"";position:absolute;left:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;background:#111;transform:translateX(-50%)}
-.center-marker:before{top:-4px}.center-marker:after{bottom:-4px}
 .marker-caption{font-size:10px;color:#707687;letter-spacing:.15px}
 @media(max-height:900px){.workspace{padding:5px 10px}.preview-wrap{gap:2px}.preview-frame{width:min(100%, min(371px, calc((100dvh - 320px) * 9 / 16)));max-height:660px}.preview-actions{height:42px}.editor-controls{margin-top:3px;gap:4px}.timeline-shell{height:92px}.timeline-add{width:48px;height:48px;font-size:34px}.video-clip{height:42px}}
 @media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}.preview-frame{width:min(100%,371px)}}
@@ -71,12 +68,11 @@ input[type=file]{display:none}
           <strong>شاشة المعاينة</strong>
           <span>ستظهر اللقطة هنا</span>
         </div>
-        <div class="center-marker" aria-hidden="true"></div>
       </div>
       <div class="preview-actions" aria-label="أدوات المعاينة">
         <button type="button" aria-label="تراجع">↶</button>
         <button type="button" aria-label="إعادة">↷</button>
-        <button type="button" aria-label="تشغيل">▶</button>
+        <button type="button" id="play-toggle" aria-label="تشغيل" title="تشغيل">▶</button>
         <button type="button" aria-label="ملء الشاشة">⛶</button>
       </div>
       <div class="editor-controls">
@@ -86,9 +82,9 @@ input[type=file]{display:none}
           <div class="timeline-track" id="timeline-track"><div class="track-content" id="track-content"></div></div>
           <div class="timeline-empty" id="timeline-empty">أضف فيديو لبدء المسار</div>
           <label class="timeline-add" for="media-picker" aria-label="إضافة فيديو أو صورة">＋</label>
-          <div class="timeline-playhead" aria-hidden="true"></div>
         </div>
         <div class="timeline-caption"><span>الفيديو</span><span id="video-duration">00:00</span></div>
+        <div class="timeline-playhead" aria-hidden="true"></div>
       </div>
     </div>
   </section>
@@ -101,13 +97,36 @@ input[type=file]{display:none}
   const content = document.getElementById('track-content');
   const empty = document.getElementById('timeline-empty');
   const durationLabel = document.getElementById('video-duration');
+  const playToggle = document.getElementById('play-toggle');
   let activeUrl = null;
+  let currentVideo = null;
+
+  playToggle.addEventListener('click', async () => {
+    if (!currentVideo) return;
+    if (currentVideo.paused) {
+      try {
+        await currentVideo.play();
+        playToggle.textContent = 'Ⅱ';
+        playToggle.setAttribute('aria-label', 'إيقاف مؤقت');
+      } catch (error) {
+        playToggle.textContent = '▶';
+        playToggle.setAttribute('aria-label', 'تشغيل');
+      }
+    } else {
+      currentVideo.pause();
+      playToggle.textContent = '▶';
+      playToggle.setAttribute('aria-label', 'تشغيل');
+    }
+  });
 
   picker.addEventListener('change', () => {
     const file = picker.files && picker.files[0];
     if (!file || (!file.type.startsWith('video/') && !file.type.startsWith('image/'))) return;
     if (activeUrl) URL.revokeObjectURL(activeUrl);
     activeUrl = URL.createObjectURL(file);
+    if (currentVideo) { currentVideo.pause(); currentVideo.removeAttribute('src'); currentVideo.load(); currentVideo = null; }
+    playToggle.textContent = '▶';
+    playToggle.setAttribute('aria-label', 'تشغيل');
     frame.querySelector('.preview-video, .preview-image')?.remove();
     const clip = document.createElement('div');
     clip.className = 'video-clip';
@@ -128,8 +147,21 @@ input[type=file]{display:none}
       video.src = activeUrl;
       video.playsInline = true;
       video.preload = 'metadata';
-      video.muted = true;
+      video.muted = false;
+      currentVideo = video;
+      video.addEventListener('ended', () => {
+        playToggle.textContent = '▶';
+        playToggle.setAttribute('aria-label', 'تشغيل');
+      });
+      video.addEventListener('pause', () => {
+        if (currentVideo === video) {
+          playToggle.textContent = '▶';
+          playToggle.setAttribute('aria-label', 'تشغيل');
+        }
+      });
       icon.textContent = '▶';
+      playToggle.disabled = false;
+      playToggle.style.opacity = '1';
       frame.appendChild(video);
       frame.classList.add('has-video');
       video.addEventListener('loadedmetadata', () => {
@@ -149,6 +181,8 @@ input[type=file]{display:none}
       clip.style.width = '210px';
       time.textContent = 'صورة';
       durationLabel.textContent = 'صورة';
+      playToggle.disabled = true;
+      playToggle.style.opacity = '.35';
       frame.appendChild(img);
       frame.classList.add('has-video');
     }
