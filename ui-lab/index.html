@@ -569,7 +569,7 @@ $('preview').ondblclick=()=>$('videoFile').click();
 $('timelineInner').style.width='100%';window.addEventListener('resize',()=>{positionPlayhead();if(!$('audioClip').hidden)drawWave()});requestAnimationFrame(positionPlayhead);
 
 /* Interactive editing model: clip layers, draggable timeline blocks and interpolated keyframes. */
-let cliporaLayers=[],cliporaSelectedId='main',cliporaLayerSeq=0,cliporaMainLayer=null,cliporaDrag=null;
+let cliporaLayers=[],cliporaSelectedId='main',cliporaLayerSeq=0,cliporaMainLayer=null,cliporaDrag=null,cliporaActiveTool='';
 const cliporaProps=['x','y','scale','rotation','opacity'];
 const cliporaDefaults={x:0,y:0,scale:100,rotation:0,opacity:100};
 function cliporaDuration(){return Math.max(.1,video.duration||30)}
@@ -622,14 +622,15 @@ function cliporaSetSelected(id){
  cliporaSelectedId=id;const layer=cliporaSelected();
  document.querySelectorAll('.layer-clip').forEach(x=>x.classList.toggle('selected',x.dataset.layerId===id));
  document.querySelectorAll('.layer-preview').forEach(x=>x.classList.toggle('active-layer',x.dataset.layerId===id));
- if(layer){$('panelTitle').textContent='تعديل: '+layer.name;cliporaRenderKeyframePanel()}
+ if(layer){$('panelTitle').textContent='تعديل: '+layer.name;if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel()}
 }
 function cliporaMakeMain(){
  if(!video.duration)return;
  cliporaMainLayer={id:'main',type:'main',name:'الفيديو الأساسي',start:0,duration:video.duration,props:{...cliporaDefaults},keyframes:[]};
- cliporaSelectedId='main';cliporaRenderLayerTracks();cliporaApplyAll(video.currentTime||0);
+ cliporaSelectedId='main';cliporaRenderLayerTracks();const mainClip=$('videoClip');if(mainClip){mainClip.addEventListener('pointerdown',e=>e.stopPropagation());mainClip.addEventListener('click',()=>cliporaSetSelected('main'));}cliporaRenderMainKeyframes();cliporaApplyAll(video.currentTime||0);
 }
-function cliporaRenderLayerTracks(){
+function cliporaRenderMainKeyframes(){const clip=$('videoClip');if(!clip||!cliporaMainLayer)return;clip.querySelectorAll('.keyframe-dot').forEach(x=>x.remove());(cliporaMainLayer.keyframes||[]).forEach(key=>{const dot=document.createElement('button');dot.type='button';dot.className='keyframe-dot';dot.title='إطار مفتاحي · '+fmt(key.time);dot.style.left=(key.time/Math.max(.1,cliporaMainLayer.duration)*100)+'%';dot.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});dot.onclick=e=>{e.preventDefault();e.stopPropagation();video.currentTime=key.time;cliporaApplyAll(key.time);updateTime()};clip.append(dot)})}
+function cliporaRenderLayerTracks(){cliporaRenderMainKeyframes();
  const host=$('layerTracks');if(!host)return;host.innerHTML='';
  const total=cliporaDuration();
  cliporaLayers.forEach(layer=>{
@@ -653,7 +654,7 @@ function cliporaStartLayerDrag(e,layer,clip,lane){
  if(e.target.classList.contains('keyframe-dot'))return;
  e.preventDefault();e.stopPropagation();
  const mode=e.target.dataset.mode||'move',rect=lane.getBoundingClientRect();
- cliporaDrag={layer,clip,lane,mode,startX:e.clientX,startStart:layer.start,startDuration:layer.duration,laneWidth:rect.width,moved:false};
+ cliporaDrag={layer,clip,lane,mode,startX:e.clientX,startStart:layer.start,startDuration:layer.duration,laneWidth:rect.width,moved:false,originalKeyTimes:(layer.keyframes||[]).map(k=>k.time)};
  clip.classList.add('dragging');cliporaSetSelected(layer.id);
  try{clip.setPointerCapture(e.pointerId)}catch(_){}
 }
@@ -667,12 +668,12 @@ document.addEventListener('pointermove',e=>{
  }else if(d.mode==='right'){
   d.layer.duration=Math.max(.1,Math.min(cliporaDuration()-d.startStart,d.startDuration+delta));
  }else{
-  d.layer.start=Math.max(0,Math.min(cliporaDuration()-d.startDuration,d.startStart+delta));
+  d.layer.start=Math.max(0,Math.min(cliporaDuration()-d.startDuration,d.startStart+delta));const shift=d.layer.start-d.startStart;d.layer.keyframes.forEach((k,i)=>k.time=d.originalKeyTimes[i]+shift);
  }
  d.clip.style.left=(d.layer.start/cliporaDuration()*100)+'%';d.clip.style.width=(d.layer.duration/cliporaDuration()*100)+'%';
  (d.layer.keyframes||[]).forEach(k=>{const dot=[...d.clip.querySelectorAll('.keyframe-dot')].find(x=>x.title==='إطار مفتاحي · '+fmt(k.time));if(dot)dot.style.left=((k.time-d.layer.start)/Math.max(.1,d.layer.duration)*100)+'%'});
 },{passive:false});
-document.addEventListener('pointerup',()=>{if(!cliporaDrag)return;cliporaDrag.clip.classList.remove('dragging');const layer=cliporaDrag.layer;cliporaDrag=null;cliporaRenderLayerTracks();cliporaApplyAll(cliporaNow());cliporaRenderKeyframePanel()});
+document.addEventListener('pointerup',()=>{if(!cliporaDrag)return;cliporaDrag.clip.classList.remove('dragging');const layer=cliporaDrag.layer;cliporaDrag=null;cliporaRenderLayerTracks();cliporaApplyAll(cliporaNow());if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel()});
 document.addEventListener('pointercancel',()=>{if(cliporaDrag){cliporaDrag=null;cliporaRenderLayerTracks()}});
 function cliporaCreateLayer(type,fileOrText){
  const id=cliporaNewId(),start=cliporaNow(),duration=Math.max(.5,(video.duration||10)-start);
@@ -690,19 +691,19 @@ function cliporaRenderLayerPanel(){
  $('addTextLayer').onclick=()=>{const v=$('newLayerText').value.trim();if(v)cliporaCreateLayer('text',v);else toast('اكتب النص أولاً')};
  $('addStickerLayer').onclick=()=>cliporaCreateLayer('sticker','✨');
  $('stickerChoices').querySelectorAll('[data-new-sticker]').forEach(b=>b.onclick=()=>cliporaCreateLayer('sticker',b.dataset.newSticker));
- $('deleteLayer').onclick=()=>{const layer=cliporaLayer(cliporaSelectedId);if(!layer||layer.id==='main'){toast('لا يمكن حذف الفيديو الأساسي');return}if(layer.url)URL.revokeObjectURL(layer.url);if(layer.element)layer.element.remove();cliporaLayers=cliporaLayers.filter(x=>x.id!==layer.id);cliporaSelectedId='main';cliporaRenderLayerTracks();cliporaRenderKeyframePanel();toast('تم حذف الطبقة')};
+ $('deleteLayer').onclick=()=>{const layer=cliporaLayer(cliporaSelectedId);if(!layer||layer.id==='main'){toast('لا يمكن حذف الفيديو الأساسي');return}if(layer.url)URL.revokeObjectURL(layer.url);if(layer.element)layer.element.remove();cliporaLayers=cliporaLayers.filter(x=>x.id!==layer.id);cliporaSelectedId='main';cliporaRenderLayerTracks();if(cliporaActiveTool==='layers')cliporaRenderLayerPanel();else if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel();toast('تم حذف الطبقة')};
  $('selectMainLayer').onclick=()=>cliporaSetSelected('main');
 }
 function cliporaRenderKeyframePanel(){
  const c=$('toolControl'),layer=cliporaSelected();if(!layer){c.innerHTML='<div class="layer-empty-note">أضف فيديو أولاً لاستخدام الإطارات المفتاحية.</div>';return}
  const values=layer.currentValues||layer.props,now=cliporaNow(),has=(layer.keyframes||[]).some(k=>Math.abs(k.time-now)<.04);
  c.innerHTML='<div class="keyframe-panel"><div class="keyframe-toolbar"><button class="keyframe-add" id="addKeyframe">◆ إضافة إطار مفتاحي</button><button id="removeKeyframe">إزالة إطار عند المؤشر</button></div><div class="keyframe-meta"><span>'+layer.name+'</span><span>'+fmt(now)+' · '+(layer.keyframes||[]).length+' إطار</span></div>'+[['scale','الحجم',25,250,1],['rotation','الدوران',-180,180,1],['x','أفقي',-200,200,1],['y','عمودي',-200,200,1],['opacity','الشفافية',0,100,1]].map(([key,label,min,max,step])=>'<label class="keyframe-row"><span>'+label+'</span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+Math.round(values[key]??layer.props[key])+'" data-prop="'+key+'"><output>'+Math.round(values[key]??layer.props[key])+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px')+'</output></label>').join('')+'</div>';
- c.querySelectorAll('[data-prop]').forEach(input=>input.oninput=()=>{const key=input.dataset.prop,val=+input.value;const at=(layer.keyframes||[]).find(k=>Math.abs(k.time-now)<.04);if(at)at.values[key]=val;else layer.props[key]=val;input.nextElementSibling.textContent=val+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px');cliporaApplyAll(now);cliporaRenderLayerTracks()});
+ c.querySelectorAll('[data-prop]').forEach(input=>input.oninput=()=>{const key=input.dataset.prop,val=+input.value;let at=(layer.keyframes||[]).find(k=>Math.abs(k.time-now)<.04);if(layer.keyframes.length&&!at){at={time:now,values:{...(layer.currentValues||layer.props)}};layer.keyframes.push(at);layer.keyframes.sort((a,b)=>a.time-b.time)}if(at)at.values[key]=val;else layer.props[key]=val;input.nextElementSibling.textContent=val+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px');cliporaApplyAll(now);cliporaRenderLayerTracks()});
  $('addKeyframe').onclick=()=>{const t=cliporaNow();layer.keyframes=layer.keyframes||[];const existing=layer.keyframes.find(k=>Math.abs(k.time-t)<.04);const valuesNow=layer.currentValues||layer.props;if(existing)existing.values={...valuesNow};else layer.keyframes.push({time:t,values:{...valuesNow}});layer.keyframes.sort((a,b)=>a.time-b.time);cliporaRenderKeyframePanel();cliporaRenderLayerTracks();toast('تمت إضافة إطار مفتاحي عند '+fmt(t))};
  $('removeKeyframe').onclick=()=>{const before=layer.keyframes.length;layer.keyframes=layer.keyframes.filter(k=>Math.abs(k.time-now)>=.04);if(before===layer.keyframes.length)toast('لا يوجد إطار عند هذا الموضع');else{cliporaRenderKeyframePanel();cliporaRenderLayerTracks();cliporaApplyAll(now);toast('تم حذف الإطار المفتاحي')}};
 }
 function cliporaOpenTool(tool){
- document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x.dataset.tool===tool));
+ cliporaActiveTool=tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x.dataset.tool===tool));
  $('audioToolsPanel').hidden=true;$('editToolsPanel').hidden=false;
  if(tool==='keyframes'){ $('panelTitle').textContent='الإطارات المفتاحية';cliporaRenderKeyframePanel()}
  else if(tool==='layers'){$('panelTitle').textContent='الطبقات';cliporaRenderLayerPanel()}
@@ -710,7 +711,7 @@ function cliporaOpenTool(tool){
 document.querySelectorAll('[data-tool="keyframes"],[data-tool="layers"]').forEach(b=>b.onclick=()=>cliporaOpenTool(b.dataset.tool));
 $('imageFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)cliporaCreateLayer('image',f);e.target.value=''});
 $('overlayVideoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)cliporaCreateLayer('video',f);e.target.value=''});
-video.addEventListener('loadedmetadata',()=>setTimeout(()=>{cliporaMakeMain();cliporaRenderKeyframePanel()},0));
+video.addEventListener('loadedmetadata',()=>setTimeout(()=>{cliporaMakeMain();if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel()},0));
 video.addEventListener('timeupdate',()=>cliporaApplyAll(video.currentTime||0));
 video.addEventListener('seeked',()=>cliporaApplyAll(video.currentTime||0));
 video.addEventListener('play',()=>cliporaLayers.filter(x=>x.media).forEach(x=>{const t=video.currentTime-x.start;if(t>=0&&t<x.duration){try{x.media.currentTime=t}catch(_){}x.media.play().catch(()=>{})}}));
