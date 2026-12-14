@@ -429,7 +429,7 @@ function renderClipLane(){
  if(!projectClips.length){lane.innerHTML='<div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div>';return}
  projectClips.forEach((c,i)=>{
   const el=document.createElement('div');el.className='clip video-clip'+(i===activeClipIndex?' selected':'');el.dataset.clipIndex=String(i);
-  el.style.left=(totalBefore(i)*PX_PER_SEC)+'px';el.style.width=Math.max(22,clipDuration(c)*PX_PER_SEC)+'px';
+  el.style.setProperty('left',(totalBefore(i)*PX_PER_SEC)+'px','important');el.style.setProperty('width',Math.max(22,clipDuration(c)*PX_PER_SEC)+'px','important');
   el.style.background=c.type==='image'?'linear-gradient(90deg,#58452d,#765b36)':'linear-gradient(90deg,#35404e,#283747)';
   el.textContent=(c.type==='image'?'▧ ':'▣ ')+c.name;
   lane.appendChild(el);
