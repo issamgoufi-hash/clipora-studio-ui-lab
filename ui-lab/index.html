@@ -5,7 +5,7 @@
 <title>Clipora Studio UI Lab</title>
 <style>
 :root{color-scheme:dark;--bg:#08090d;--panel:#11131a;--panel2:#191c25;--line:#292d38;--muted:#858b9b;--text:#f5f6fa;--accent:#a8f05a;--purple:#9b7cff}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07080c;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{padding:0 0 env(safe-area-inset-bottom)}button,input{font:inherit}button{color:inherit;border:0;cursor:pointer}.app{width:min(100%,520px);min-height:100dvh;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);flex:none}.back{background:none;font-size:23px;color:#d8dbe4}.project{font-size:14px;font-weight:700}.project small{display:block;color:var(--muted);font-size:10px;font-weight:400}.export{background:var(--accent);color:#10140b;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:800}.preview-area{padding:10px 12px 8px;background:#090a0f}.preview{height:min(43dvh,390px);min-height:220px;background:#020204;border:1px solid #1b1e27;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.preview video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}.preview #scrubPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;pointer-events:none;z-index:5;image-rendering:auto}.placeholder{text-align:center;color:#747b8b;font-size:12px;line-height:2}.placeholder b{display:block;font-size:32px;color:#aeb4c2}.preview-controls{height:42px;display:flex;align-items:center;justify-content:center;gap:25px;color:#d8dce7}.preview-controls button{background:none;font-size:19px}.timecode{font-variant-numeric:tabular-nums;color:#c5c9d4;font-size:11px;direction:ltr}.timeline-section{background:#0d0f15;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0 10px}.timeline-head{display:flex;justify-content:space-between;align-items:center;padding:0 13px 8px}.timeline-head strong{font-size:12px}.timeline-head span{font-size:10px;color:var(--muted)}.timeline-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;direction:ltr;padding:0 12px 4px}.timeline-inner{min-width:100%;width:100%;position:relative;padding-top:17px}.ruler{height:19px;display:flex;justify-content:space-between;color:#818899;font-size:9px;direction:ltr;padding:0 3px}.playhead{position:absolute;z-index:30;top:12px;bottom:4px;left:50%;transform:translateX(-1px);width:2px;background:#fff;pointer-events:none}.playhead:before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:#fff}.timeline-scroll{position:relative;touch-action:pan-y;scrollbar-width:none}.timeline-scroll::-webkit-scrollbar{display:none}.timeline-inner{width:max(100%,var(--timeline-width,100%));min-width:100%;padding-left:50%;padding-right:50%;}.timeline-inner .ruler{justify-content:flex-start;gap:0}.timeline-inner .ruler span{flex:none;width:180px}.timeline-inner .track{width:100%}.timeline-inner .lane{flex:none;width:100%}.track{display:flex;align-items:center;gap:7px;margin:5px 0;direction:rtl}.track-name{width:52px;flex:none;font-size:9px;color:#b6bdcc}.lane{height:42px;border-radius:6px;background:#191d28;position:relative;overflow:hidden;flex:1;direction:ltr;border:1px solid #2b3040}.clip{height:100%;border-radius:5px;display:flex;align-items:center;gap:5px;padding:3px 6px;font-size:9px;white-space:nowrap;overflow:hidden}.video-clip{background:linear-gradient(90deg,#35404e,#283747);border:1px solid #52677a;position:absolute;top:0;bottom:0;width:100%;touch-action:none;cursor:grab;user-select:none}.video-clip.selected{border:2px solid #b8f36b;box-shadow:0 0 0 1px #b8f36b55}.video-clip.dragging{cursor:grabbing;filter:brightness(1.2)}.audio-clip{height:31px;margin:5px 0;background:#16483e;border:1px solid #267f6b;color:#b8ffe9}.audio-track[hidden]{display:none!important}.audio-track.is-empty .lane{background:#11141b;border:1px dashed #303644}.audio-track.is-empty .audio-empty{color:#596171;opacity:.72}.audio-track.is-empty .audio-track-label{color:#737c8d}.audio-clip canvas{height:22px;width:100%;min-width:80px}.empty{height:100%;display:flex;align-items:center;padding:0 10px;color:#626b7b;font-size:9px}.timeline-hint{text-align:center;color:#626a79;font-size:9px;padding-top:5px}.tool-panel{min-height:108px;padding:10px 12px 8px;background:#11131a;border-bottom:1px solid var(--line)}.tool-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.tool-panel-head strong{font-size:12px}.tool-panel-head button{background:#252936;border-radius:6px;padding:4px 9px;font-size:10px}.tool-options{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}.tool-options button{flex:none;min-width:66px;height:56px;border:1px solid #2b303d;background:#191c25;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px}.tool-options button i{font-style:normal;font-size:18px}.tool-options button.active{border-color:var(--accent);background:#20291b;color:var(--accent)}.slider-row{display:flex;align-items:center;gap:10px;font-size:10px;color:#b8becc}.slider-row input{flex:1;accent-color:var(--accent)}.bottom-tools{height:72px;display:flex;align-items:center;justify-content:space-around;background:#090a0f;padding:5px 4px calc(5px + env(safe-area-inset-bottom));flex:none}.bottom-tools button{min-width:0;flex:1;background:none;color:#aeb4c1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px}.bottom-tools button b{font-size:20px;font-weight:400}.bottom-tools button.active{color:var(--accent)}.bottom-tools .add{color:var(--accent)}.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#252a35;padding:9px 14px;border-radius:8px;font-size:11px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}.file-input{display:none}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07080c;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{padding:0 0 env(safe-area-inset-bottom)}button,input{font:inherit}button{color:inherit;border:0;cursor:pointer}.app{width:min(100%,520px);min-height:100dvh;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);flex:none}.back{background:none;font-size:23px;color:#d8dbe4}.project{font-size:14px;font-weight:700}.project small{display:block;color:var(--muted);font-size:10px;font-weight:400}.export{background:var(--accent);color:#10140b;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:800}.preview-area{padding:10px 12px 8px;background:#090a0f}.preview{height:min(43dvh,390px);min-height:220px;background:#020204;border:1px solid #1b1e27;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.preview video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}.preview #scrubPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;pointer-events:none;z-index:5;image-rendering:auto}.placeholder{text-align:center;color:#747b8b;font-size:12px;line-height:2}.placeholder b{display:block;font-size:32px;color:#aeb4c2}.preview-controls{height:42px;display:flex;align-items:center;justify-content:center;gap:25px;color:#d8dce7}.preview-controls button{background:none;font-size:19px}.timecode{font-variant-numeric:tabular-nums;color:#c5c9d4;font-size:11px;direction:ltr}.timeline-section{background:#0d0f15;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0 10px}.timeline-head{display:flex;justify-content:space-between;align-items:center;padding:0 13px 8px}.timeline-head strong{font-size:12px}.timeline-head span{font-size:10px;color:var(--muted)}.timeline-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;direction:ltr;padding:0 12px 4px}.timeline-inner{min-width:100%;width:100%;position:relative;padding-top:17px}.ruler{height:19px;display:flex;justify-content:space-between;color:#818899;font-size:9px;direction:ltr;padding:0 3px}.playhead{position:absolute;z-index:30;top:12px;bottom:4px;left:50%;transform:translateX(-1px);width:2px;background:#fff;pointer-events:none}.playhead:before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:#fff}.timeline-scroll{position:relative;touch-action:pan-y;scrollbar-width:none}.timeline-scroll::-webkit-scrollbar{display:none}.timeline-inner{width:max(100%,var(--timeline-width,100%));min-width:100%;padding-left:50%;padding-right:50%;}.timeline-inner .ruler{justify-content:flex-start;gap:0}.timeline-inner .ruler span{flex:none;width:180px}.timeline-inner .track{width:100%}.timeline-inner .lane{flex:none;width:100%}.track{display:flex;align-items:center;gap:7px;margin:5px 0;direction:rtl}.track-name{width:52px;flex:none;font-size:9px;color:#b6bdcc}.lane{height:42px;border-radius:6px;background:#191d28;position:relative;overflow:hidden;flex:1;direction:ltr;border:1px solid #2b3040}.clip{height:100%;border-radius:5px;display:flex;align-items:center;gap:5px;padding:3px 6px;font-size:9px;white-space:nowrap;overflow:hidden}.video-clip{background:linear-gradient(90deg,#35404e,#283747);border:1px solid #52677a;position:absolute;top:0;bottom:0;width:100%;touch-action:none;cursor:grab;user-select:none}.video-clip.selected{border:2px solid #b8f36b;box-shadow:0 0 0 1px #b8f36b55}.video-clip.dragging{cursor:grabbing;filter:brightness(1.2)}.audio-clip{height:31px;margin:5px 0;background:#16483e;border:1px solid #267f6b;color:#b8ffe9}.audio-clip canvas{height:22px;width:100%;min-width:80px}.empty{height:100%;display:flex;align-items:center;padding:0 10px;color:#626b7b;font-size:9px}.timeline-hint{text-align:center;color:#626a79;font-size:9px;padding-top:5px}.tool-panel{min-height:108px;padding:10px 12px 8px;background:#11131a;border-bottom:1px solid var(--line)}.tool-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.tool-panel-head strong{font-size:12px}.tool-panel-head button{background:#252936;border-radius:6px;padding:4px 9px;font-size:10px}.tool-options{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}.tool-options button{flex:none;min-width:66px;height:56px;border:1px solid #2b303d;background:#191c25;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px}.tool-options button i{font-style:normal;font-size:18px}.tool-options button.active{border-color:var(--accent);background:#20291b;color:var(--accent)}.slider-row{display:flex;align-items:center;gap:10px;font-size:10px;color:#b8becc}.slider-row input{flex:1;accent-color:var(--accent)}.bottom-tools{height:72px;display:flex;align-items:center;justify-content:space-around;background:#090a0f;padding:5px 4px calc(5px + env(safe-area-inset-bottom));flex:none}.bottom-tools button{min-width:0;flex:1;background:none;color:#aeb4c1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px}.bottom-tools button b{font-size:20px;font-weight:400}.bottom-tools button.active{color:var(--accent)}.bottom-tools .add{color:var(--accent)}.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#252a35;padding:9px 14px;border-radius:8px;font-size:11px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}.file-input{display:none}
 @media(min-width:700px){body{padding:22px 0}.app{min-height:850px;height:calc(100dvh - 44px);border:1px solid #242834;border-radius:16px;box-shadow:0 20px 80px #0009}.preview{height:36dvh;min-height:300px}.bottom-tools{border-radius:0 0 16px 16px}}
 
 /* CapCut-inspired mobile proportions and control styling */
@@ -213,133 +213,16 @@ body{padding:0;margin:0;overscroll-behavior:none}
 #zoomLabel{margin-inline-start:auto!important;}
 .bottom-tools button.add{display:none!important;}
 .bottom-tools{grid-template-columns:repeat(5,minmax(0,1fr));}
-
-/* Timeline origin: video and audio clips extend rightward from the fixed white playhead. */
-.timeline-inner{direction:ltr!important;}
-.timeline-inner .track{direction:ltr!important;}
-.timeline-inner .track .lane{direction:ltr!important;}
-.timeline-inner .track .video-clip{left:0!important;right:auto!important;}
-.timeline-inner .track .audio-clip{margin-left:0!important;margin-right:0!important;}
-
-
-/* CapCut-style track geometry: every clip starts exactly at the fixed playhead and grows to the right. */
- .timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
-/* The audio lane must stay hidden even when generic timeline track rules set display:block. */
-.timeline-inner .audio-track[hidden]{display:none!important;}
-.timeline-inner .track-name{position:absolute!important;left:-55px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:36px!important;text-align:center!important;}
-.timeline-inner .track .lane{position:relative!important;display:block!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;margin:0!important;direction:ltr!important;}
-.timeline-inner .track .video-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;margin:0!important;}
-.timeline-inner .track .audio-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;}
-.timeline-inner .track .empty{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;}
-
-
-/* Remove the inner horizontal gutter so clip origin meets the fixed playhead exactly. */
-.timeline-viewport>.timeline-scroll{padding-left:0!important;padding-right:0!important;}
-
-/* Audio import menu: upload an audio file or extract audio from a video. */
-.audio-empty{gap:7px;justify-content:space-between;padding:0 7px!important;min-height:38px!important}
-.audio-import-trigger{width:auto!important;min-width:112px!important;height:28px!important;padding:0 10px!important;flex:none!important;border:1px solid #91d84c!important;border-radius:7px!important;background:#b8f36b!important;color:#10140b!important;font-size:10px!important;line-height:1!important;font-weight:800!important;white-space:nowrap!important}
-.audio-clip{gap:7px}
-.audio-clip span{max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;color:#d6fff1}
-.audio-clip canvas{flex:1;min-width:40px}
-.audio-import-menu{position:absolute;z-index:10000;left:50%;bottom:82px;transform:translateX(-50%);width:min(280px,calc(100vw - 32px));padding:7px;gap:6px;flex-direction:column;background:#202530;border:1px solid #3a4251;border-radius:12px;box-shadow:0 12px 40px #000b}
-.audio-import-menu:not([hidden]){display:flex}
-.audio-import-menu button{width:100%;padding:12px 10px;text-align:right;background:#2a303c;border-radius:8px;font-size:12px}
-.audio-import-menu button:active{background:#394252}
-/* Audio workspace: tools open from the audio track label. */
-.audio-track-label{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;white-space:nowrap!important;}
-.audio-import-trigger{width:23px!important;height:23px!important;min-width:23px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;font-size:21px!important;line-height:1!important;display:grid!important;place-items:center!important;box-shadow:none!important;}
-.audio-tools-panel{flex:0 0 auto;max-height:28dvh;overflow-y:auto;padding:7px 9px 8px;background:#11151d;border-top:1px solid #2a303c;border-bottom:1px solid #2a303c;}
-.audio-tools-panel[hidden]{display:none!important;}
-.audio-tools-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;font-size:11px;}
-.audio-tools-heading button{width:22px;height:22px;border-radius:6px;background:#252a35;font-size:17px;line-height:1;}
-.audio-tools-grid{display:flex;flex-wrap:nowrap;align-items:stretch;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 1px 4px;}
-.audio-tools-grid::-webkit-scrollbar{display:none}
-.audio-tools-grid button{flex:0 0 66px;min-width:66px;min-height:54px;padding:4px 2px;border:0;border-radius:0;background:transparent;color:#edf0f6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:8px;line-height:1.2;white-space:normal;}
-.audio-tools-grid button i{font-style:normal;font-size:19px;color:#fff;line-height:21px;}
-.audio-tools-grid button.active{border:0;background:#252d20;color:#b8f36b;border-radius:6px;}
-.audio-tools-grid button.active i{color:#b8f36b;}
-.audio-tool-detail{margin-top:7px;padding:8px;border:1px solid #303746;border-radius:7px;background:#171b24;font-size:10px;line-height:1.6;}
-.audio-tool-detail p{margin:4px 0 7px;color:#aeb6c6;}
-.audio-tool-detail textarea{display:block;width:100%;margin:6px 0;padding:7px;border:1px solid #3a4252;border-radius:6px;background:#0d1119;color:white;resize:vertical;font:inherit;}
-.audio-action{padding:6px 11px;border-radius:6px;background:#b8f36b;color:#10140b;font-size:10px;font-weight:700;}
-.audio-coming{display:inline-block;margin-inline-start:6px;color:#b8f36b;font-size:9px;}
-@media(max-height:640px){.audio-tools-panel{max-height:34dvh}.audio-tools-grid button{min-height:42px}}
- 
-/* CapCut-like creative tools: horizontal bottom rail and touch-friendly option trays. */
-.bottom-tools{justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch;touch-action:pan-x;gap:0!important}
-.bottom-tools::-webkit-scrollbar{display:none}
-.bottom-tools button{flex:0 0 62px!important;min-width:62px!important}
-.bottom-tools button b{font-size:19px!important}
-#editToolsPanel[hidden],#audioToolsPanel[hidden]{display:none!important}
-#toolControl{padding:4px 0 2px}
-.creative-strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:3px 1px 7px;-webkit-overflow-scrolling:touch}
-.creative-strip::-webkit-scrollbar{display:none}
-.creative-tile{flex:0 0 62px;height:65px;border:1px solid #303542;border-radius:8px;background:#1b1e27;color:#f5f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:4px}
-.creative-tile small{font-size:9px;white-space:nowrap}
-.creative-tile.chosen,.ratio-choice.chosen{border:1px solid var(--accent);background:#20291b;color:var(--accent)}
-.filter-swatch{width:43px;height:35px;border-radius:5px;display:grid;place-items:center;background:linear-gradient(135deg,#8c9a9f,#263c52 50%,#d6a47c);font-size:19px}
-.filter-1{filter:contrast(1.3) saturate(1.2)}.filter-2{filter:sepia(.5)}.filter-3{filter:hue-rotate(25deg) saturate(.8)}.filter-4{filter:saturate(1.8)}.filter-5{filter:grayscale(1)}.filter-6{filter:sepia(.8)}.filter-7{filter:brightness(1.25)}
-.creative-note{font-size:9px;color:#9ba2b1;padding:3px 2px 5px}
-.sticker-picker{gap:7px}
-.sticker-choice{flex:0 0 43px;height:43px;border-radius:8px;background:#202430;border:1px solid #343a49;font-size:24px}
-.sticker-choice:active{border-color:var(--accent);transform:scale(.96)}
-.sticker-overlay{display:none;position:absolute;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);font-size:54px;filter:drop-shadow(0 3px 5px #0009);pointer-events:none}
-.sticker-overlay.visible{display:block}
-.preview{position:relative;overflow:hidden}
-.creative-actions{display:flex;gap:8px;padding:3px 0 5px}
-.creative-secondary{background:#242936;border:1px solid #363d4c;border-radius:7px;padding:7px 10px;font-size:9px}
-.color-swatch{width:42px;height:35px;border-radius:5px;border:1px solid #ffffff44}
-.ratio-options{display:flex;gap:8px;overflow-x:auto;padding:4px 1px 7px;scrollbar-width:none}
-.ratio-choice{flex:1 0 55px;min-width:55px;height:59px;background:#1b1e27;border:1px solid #303542;border-radius:8px;color:#f5f6fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.ratio-choice b{font-size:9px}
-.ratio-icon{display:block;border:1.5px solid #c6ccd8;border-radius:2px;width:16px;height:27px}
-.ratio-1{width:22px;height:22px}.ratio-2{width:30px;height:17px}.ratio-3{width:26px;height:19px}.ratio-4{width:17px;height:24px}
-@media(max-height:640px){.creative-tile{height:55px;flex-basis:56px}.filter-swatch{height:28px}.ratio-choice{height:52px}}
-
-/* Keyframes + multi-layer timeline */
-#toolOptions [data-tool="keyframes"],#toolOptions [data-tool="layers"]{border-color:#3b4651}
-#layerTracks{width:100%;direction:ltr}
-.layer-track{display:flex;align-items:center;gap:6px;margin:5px 0;direction:rtl}
-.layer-track-name{width:45px;flex:none;color:#aeb6c5;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.layer-track-lane{height:39px;position:relative;flex:1;min-width:0;border:1px solid #2b3040;border-radius:5px;background:#171b25;overflow:visible;direction:ltr}
-.layer-clip{position:absolute;top:2px;bottom:2px;min-width:22px;border-radius:5px;background:linear-gradient(100deg,#374d65,#263a50);border:1px solid #6b91b2;color:#f3f7fc;font-size:9px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:visible;touch-action:none;user-select:none;cursor:grab}
-.layer-clip.selected{border:2px solid #b8f36b;box-shadow:0 0 0 1px #b8f36b55}
-.layer-clip.dragging{cursor:grabbing;filter:brightness(1.2)}
-.layer-clip.image{background:linear-gradient(110deg,#51416d,#31284a);border-color:#9b7cff}
-.layer-clip.text{background:linear-gradient(110deg,#66502b,#47391f);border-color:#d9b46c}
-.layer-clip.video{background:linear-gradient(110deg,#28594f,#193d37);border-color:#56b7a1}
-.layer-handle{position:absolute;top:0;bottom:0;width:9px;background:#ffffff30;z-index:2;touch-action:none}
-.layer-handle.left{left:0;border-radius:5px 0 0 5px}
-.layer-handle.right{right:0;border-radius:0 5px 5px 0}
-.keyframe-dot{position:absolute;top:50%;width:9px;height:9px;padding:0;background:#e8f5a8;border:1px solid #1a2410;transform:translate(-50%,-50%) rotate(45deg);z-index:3;border-radius:1px}
-.keyframe-dot:active{background:#fff}
-.keyframe-panel,.layer-panel{display:flex;flex-direction:column;gap:8px;padding:5px 0 2px}
-.keyframe-toolbar,.layer-actions{display:flex;gap:7px;flex-wrap:wrap}
-.keyframe-toolbar button,.layer-actions button,.keyframe-add,.layer-delete{background:#252b37;border:1px solid #3a4352;border-radius:7px;padding:7px 10px;font-size:10px;color:#eef2f8}
-.keyframe-add{background:#b8f36b;color:#10140b;border-color:#b8f36b;font-weight:800}
-.keyframe-row{display:grid;grid-template-columns:55px 1fr 42px;align-items:center;gap:8px;font-size:10px;color:#c2c9d5}
-.keyframe-row input{width:100%;min-width:0;accent-color:#b8f36b}
-.keyframe-row output{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:#b8f36b}
-.keyframe-meta{font-size:9px;color:#8f98a8;display:flex;justify-content:space-between;gap:8px}
-.layer-preview{position:absolute;z-index:12;left:50%;top:50%;display:flex;align-items:center;justify-content:center;max-width:90%;max-height:90%;transform-origin:center;pointer-events:none;will-change:transform,opacity}
-.layer-preview img,.layer-preview video{display:block;max-width:min(82vw,330px);max-height:30dvh;object-fit:contain}
-.layer-preview .layer-text-content{font-size:30px;font-weight:800;color:#fff;text-shadow:0 2px 8px #000;white-space:pre-wrap;text-align:center;max-width:85vw}
-.layer-preview .layer-sticker-content{font-size:56px;line-height:1}
-.layer-preview.active-layer{outline:1px dashed #b8f36b;outline-offset:5px}
-.layer-panel input[type=text]{width:100%;background:#1b202b;color:#fff;border:1px solid #343d4d;border-radius:7px;padding:8px;font-size:11px}
-.layer-empty-note{font-size:9px;color:#858e9f}
-@media(max-height:650px){.layer-track-lane{height:34px}.layer-clip{font-size:8px}.keyframe-row{gap:5px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><button class="back" aria-label="رجوع">‹</button><div class="project">مشروع جديد<small>Clipora Studio · UI Lab</small></div><button class="export" id="exportBtn">تصدير</button></header>
-<section class="preview-area"><div class="preview" id="preview"><div class="placeholder" id="placeholder"><b>＋</b>أضف فيديو لبدء المونتاج</div><video id="video" playsinline></video><canvas id="scrubPreview" width="320" height="180" aria-hidden="true"></canvas><div id="stickerOverlay" class="sticker-overlay" aria-live="polite"></div></div><div class="preview-controls"><button id="undo" title="تراجع">↶</button><button id="play" title="تشغيل">▶</button><button id="redo" title="إعادة">↷</button><span class="timecode" id="timecode">00:00 / 00:00</span></div></section>
-<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track audio-track is-empty" id="audioTrack" hidden><div class="lane" id="audioLane"><div class="empty audio-empty" id="audioEmpty"><span>مسار الصوت فارغ — أضف صوتاً عند الحاجة</span></div><div class="clip audio-clip" id="audioClip" hidden><span id="audioClipName"></span><canvas id="waveform"></canvas></div></div><div class="track-name audio-track-label"><span>صوت</span><button type="button" class="audio-import-trigger" id="audioImportBtn" aria-label="أدوات الصوت" title="أدوات الصوت">＋</button></div></div><div id="layerTracks"></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
-<section class="audio-tools-panel" id="audioToolsPanel" hidden><div class="audio-tools-heading"><strong>أدوات الصوت</strong><button type="button" id="closeAudioTools" aria-label="إغلاق">×</button></div><div class="audio-tools-grid"><button type="button" data-audio-tool="extract"><i>⇧</i><span>استخراج الصوت</span></button><button type="button" data-audio-tool="sounds"><i>♫</i><span>الأصوات</span></button><button type="button" data-audio-tool="effects"><i>〰</i><span>مؤثرات الصوت</span></button><button type="button" data-audio-tool="record"><i>●</i><span>تسجيل</span></button><button type="button" data-audio-tool="tts"><i>T</i><span>تحويل النص إلى صوت</span></button><button type="button" data-audio-tool="brand"><i>♬</i><span>موسيقى العلامات التجارية</span></button></div><div id="audioToolDetail" class="audio-tool-detail" hidden></div></section><section class="tool-panel" id="editToolsPanel"><div class="tool-panel-head"><strong id="panelTitle">أدوات التحرير</strong><button id="closePanel">إغلاق</button></div><div class="tool-options" id="toolOptions"><button data-tool="split"><i>✂</i>تقسيم</button><button data-tool="speed"><i>◷</i>السرعة</button><button data-tool="volume"><i>🔊</i>الصوت</button><button data-tool="filter"><i>◐</i>الفلاتر</button><button data-tool="adjust"><i>☼</i>ضبط</button><button data-tool="text"><i>T</i>نص</button><button data-tool="keyframes"><i>◆</i>إطارات</button><button data-tool="layers"><i>▤</i>الطبقات</button></div><div id="toolControl"></div></section>
-<nav class="bottom-tools"><button data-tab="edit" class="active"><b>✂</b>تعديل</button><button data-tab="audio"><b>♫</b>الصوت</button><button data-tab="filterPanel"><b>◐</b>الفلاتر</button><button data-tab="stickers"><b>☺</b>الملصقات</button><button data-tab="background"><b>▧</b>الخلفية</button><button data-tab="ratio"><b>▣</b>النسبة</button><button data-tab="text"><b>T</b>النص</button><button data-tab="effects"><b>✧</b>التأثيرات</button><button data-tab="overlay"><b>▤</b>تراكب</button><button data-tab="add" class="add"><b>＋</b>إضافة</button></nav>
-<input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="overlayVideoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*"><input class="file-input" id="audioFromVideoFile" type="file" accept="video/*"><audio id="audioPlayback" preload="metadata" hidden></audio>
+<section class="preview-area"><div class="preview" id="preview"><div class="placeholder" id="placeholder"><b>＋</b>أضف فيديو لبدء المونتاج</div><video id="video" playsinline></video><canvas id="scrubPreview" width="320" height="180" aria-hidden="true"></canvas></div><div class="preview-controls"><button id="undo" title="تراجع">↶</button><button id="play" title="تشغيل">▶</button><button id="redo" title="إعادة">↷</button><span class="timecode" id="timecode">00:00 / 00:00</span></div></section>
+<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track"><div class="lane" id="audioLane"><div class="empty" id="audioEmpty">＋ أضف موسيقى أو تعليقاً صوتياً</div><div class="clip audio-clip" id="audioClip" hidden><canvas id="waveform"></canvas></div></div><div class="track-name">صوت</div></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
+<section class="tool-panel"><div class="tool-panel-head"><strong id="panelTitle">أدوات التحرير</strong><button id="closePanel">إغلاق</button></div><div class="tool-options" id="toolOptions"><button data-tool="split"><i>✂</i>تقسيم</button><button data-tool="speed"><i>◷</i>السرعة</button><button data-tool="volume"><i>🔊</i>الصوت</button><button data-tool="filter"><i>◐</i>الفلاتر</button><button data-tool="adjust"><i>☼</i>ضبط</button><button data-tool="text"><i>T</i>نص</button></div><div id="toolControl"></div></section>
+<nav class="bottom-tools"><button data-tab="edit" class="active"><b>✂</b>تعديل</button><button data-tab="audio"><b>♫</b>الصوت</button><button data-tab="text"><b>T</b>النص</button><button data-tab="effects"><b>✧</b>التأثيرات</button><button data-tab="overlay"><b>▧</b>تراكب</button><button data-tab="add" class="add"><b>＋</b>إضافة</button></nav>
+<input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*">
 <div class="toast" id="toast"></div>
 </div>
 <script>
@@ -348,7 +231,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');
 function fmt(t){if(!isFinite(t))return'00:00';return'00:'+String(Math.floor(t)).padStart(2,'0')}
 const PX_PER_SEC=36;let timelineLayoutDuration=-1,timelineLayoutViewport=-1,timelinePosition=0;function setTimelinePosition(value){const d=video.duration||0;timelinePosition=Math.max(0,Math.min(d*PX_PER_SEC,value||0));$('timelineInner').style.transform='translate3d('+(-timelinePosition)+'px,0,0)';}function positionPlayhead(){const marker=$('playhead');if(marker){marker.style.left='50%';marker.style.transform='translateX(-1px)'}}function updateTime(){const d=video.duration||0,t=video.currentTime||0;$('timecode').textContent=fmt(t)+' / '+fmt(d);if(d){const inner=$('timelineInner'),sc=$('timelineScroll'),marker=$('playhead');const viewport=sc.clientWidth;if(d!==timelineLayoutDuration||viewport!==timelineLayoutViewport){const contentWidth=Math.max(1,d*PX_PER_SEC);const total=contentWidth+viewport;inner.style.setProperty('--timeline-width',total+'px');inner.style.width=total+'px';inner.style.paddingRight=(viewport/2)+'px';timelineLayoutDuration=d;timelineLayoutViewport=viewport;}const scrollRect=sc.getBoundingClientRect(),markerRect=marker.getBoundingClientRect();const exactOrigin=Math.max(0,markerRect.left-scrollRect.left);inner.style.paddingLeft=exactOrigin+'px';positionPlayhead();}}
 let lastScrubSeekAt=0,scrubSeekTimer=0;function pumpScrubSeek(force=false){if(pendingSeekTime===null||!video.duration)return;const now=performance.now(),wait=force?0:Math.max(0,28-(now-lastScrubSeekAt));if(wait>0){if(!scrubSeekTimer)scrubSeekTimer=setTimeout(()=>{scrubSeekTimer=0;pumpScrubSeek(true)},wait);return}const target=pendingSeekTime;pendingSeekTime=null;if(Math.abs(video.currentTime-target)<=.012)return;lastScrubSeekAt=now;try{video.currentTime=target;seekInFlight=true}catch(e){seekInFlight=false}}
-function applyScrubFrame(){scrubFrame=0;if(pendingScrubX===null||!video.duration||!dragState)return;const dx=pendingScrubX-dragState.startX;const maxScroll=video.duration*PX_PER_SEC;setTimelinePosition(Math.max(0,Math.min(maxScroll,dragState.startScroll-dx)));pendingSeekTime=Math.max(0,Math.min(video.duration,timelinePosition/PX_PER_SEC));$('timecode').textContent=fmt(pendingSeekTime)+' / '+fmt(video.duration);positionPlayhead();if(showScrubFrame(pendingSeekTime))return; $('scrubPreview').style.display='none';video.style.opacity=String((cliporaMainLayer&&cliporaMainLayer.currentValues?cliporaMainLayer.currentValues.opacity:100)/100);pumpScrubSeek()}
+function applyScrubFrame(){scrubFrame=0;if(pendingScrubX===null||!video.duration||!dragState)return;const dx=pendingScrubX-dragState.startX;const maxScroll=video.duration*PX_PER_SEC;setTimelinePosition(Math.max(0,Math.min(maxScroll,dragState.startScroll-dx)));pendingSeekTime=Math.max(0,Math.min(video.duration,timelinePosition/PX_PER_SEC));$('timecode').textContent=fmt(pendingSeekTime)+' / '+fmt(video.duration);positionPlayhead();if(showScrubFrame(pendingSeekTime))return; $('scrubPreview').style.display='none';video.style.opacity='1';pumpScrubSeek()}
 function scheduleScrubFrame(){if(!scrubFrame)scrubFrame=requestAnimationFrame(applyScrubFrame)}
 video.addEventListener('seeked',()=>{seekInFlight=false;if(dragState&&dragState.kind==='strip'&&pendingScrubX!==null){const dx=pendingScrubX-dragState.startX;const t=Math.max(0,Math.min(video.duration,(dragState.startScroll-dx)/PX_PER_SEC));pendingSeekTime=t;}if(pendingSeekTime!==null)pumpScrubSeek();if(!dragState||dragState.kind!=='strip'){hideScrubFrame();updateTime()}});
 video.addEventListener('timeupdate',()=>{if(!dragState||dragState.kind!=='strip')updateTime()});
@@ -368,23 +251,22 @@ async function buildScrubFrames(url,duration){
    let done=false,callbackId=0,fallbackRaf=0,lastTime=-1,captures=0;
    const MAX_FRAMES=1500,MIN_FRAME_GAP=1/90;
    const useOffscreen=typeof OffscreenCanvas!=='undefined';
-   const vw=source.videoWidth||16,vh=source.videoHeight||9;
-   const frameScale=Math.min(320/vw,320/vh),frameW=Math.max(1,Math.round(vw*frameScale)),frameH=Math.max(1,Math.round(vh*frameScale));
-   const canvas=useOffscreen?new OffscreenCanvas(frameW,frameH):document.createElement('canvas');
-   canvas.width=frameW;canvas.height=frameH;
+   const canvas=useOffscreen?new OffscreenCanvas(320,180):document.createElement('canvas');
+   canvas.width=320;canvas.height=180;
    const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
    const finish=()=>{if(done)return;done=true;if(callbackId&&source.cancelVideoFrameCallback)source.cancelVideoFrameCallback(callbackId);if(fallbackRaf)cancelAnimationFrame(fallbackRaf);resolve()};
    const capture=(mediaTime)=>{
     if(done||buildId!==scrubBuildId||source.readyState<2||captures>=MAX_FRAMES||mediaTime-lastTime<MIN_FRAME_GAP)return;
     lastTime=mediaTime;
     try{
-     ctx.drawImage(source,0,0,frameW,frameH);
+     const vw=source.videoWidth||16,vh=source.videoHeight||9,scale=Math.min(320/vw,180/vh),w=vw*scale,h=vh*scale;
+     ctx.fillStyle='#000';ctx.fillRect(0,0,320,180);ctx.drawImage(source,(320-w)/2,(180-h)/2,w,h);
      if(useOffscreen&&typeof canvas.transferToImageBitmap==='function'){
       const bitmap=canvas.transferToImageBitmap();
       storeScrubFrame(mediaTime,bitmap);captures++;
      }else{
-      const snapshot=document.createElement('canvas');snapshot.width=frameW;snapshot.height=frameH;
-      snapshot.getContext('2d',{alpha:false}).drawImage(canvas,0,0,frameW,frameH);
+      const snapshot=document.createElement('canvas');snapshot.width=320;snapshot.height=180;
+      snapshot.getContext('2d',{alpha:false}).drawImage(canvas,0,0);
       createImageBitmap(snapshot).then(bitmap=>{
        if(buildId!==scrubBuildId){bitmap.close();return}
        storeScrubFrame(mediaTime,bitmap);captures++;
@@ -424,342 +306,51 @@ function showScrubFrame(time){
  const frame=before&&Math.abs(before.time-time)<=Math.abs(after.time-time)?before:after;
  // Never freeze on an old cached frame when this part of the timeline is not decoded yet.
  if(!frame||!frame.image||Math.abs(frame.time-time)>.075)return false;
- const canvas=$('scrubPreview');
- if(canvas.width!==frame.image.width||canvas.height!==frame.image.height){canvas.width=frame.image.width;canvas.height=frame.image.height;}
- const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0,canvas.width,canvas.height);
+ const canvas=$('scrubPreview'),ctx=canvas.getContext('2d');
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0,canvas.width,canvas.height);
  canvas.style.display='block';video.style.opacity='0';
  return true;
 }
-function hideScrubFrame(){const canvas=$('scrubPreview');canvas.style.display='none';video.style.opacity=String((cliporaMainLayer&&cliporaMainLayer.currentValues?cliporaMainLayer.currentValues.opacity:100)/100);}
+function hideScrubFrame(){const canvas=$('scrubPreview');canvas.style.display='none';video.style.opacity='1';}
 function selectVideoClip(){clipSelected=true;const c=$('videoClip');if(c)c.classList.add('selected');$('panelTitle').textContent='مقطع الفيديو محدد'}
 function seekFromPointer(clientX){if(!video.duration)return;const lane=$('videoLane'),r=lane.getBoundingClientRect();const p=Math.max(0,Math.min(1,(clientX-r.left)/r.width));video.currentTime=p*video.duration;updateTime()}
-$('videoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;clearAudioTrack();if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(f);video.src=videoURL;$('placeholder').hidden=true;$('videoEmpty').hidden=true;$('videoLane').innerHTML='<div class="clip video-clip" id="videoClip">▣ '+f.name+'</div>';clipOffset=0;clipSelected=false;$('panelTitle').textContent='الفيديو محدد';video.onloadedmetadata=()=>{const sc=$('timelineScroll'),inner=$('timelineInner');sc.scrollLeft=0;timelinePosition=0;timelineLayoutDuration=-1;timelineLayoutViewport=-1;inner.style.transform='translate3d(0,0,0)';setTimelinePosition(0);updateTime();toast('تمت إضافة الفيديو إلى المسار');scrubFramesReady=false;$('scrubPreview').style.display='none';video.style.opacity='1';buildScrubFrames(videoURL,video.duration)};};
-
-function clearAudioTrack(){
- if(audioURL){URL.revokeObjectURL(audioURL);audioURL='';}
- const player=$('audioPlayback');
- player.pause();player.removeAttribute('src');player.load();
- $('audioClip').hidden=true;
- $('audioEmpty').hidden=false;
- $('audioClipName').textContent='';
- $('audioClip').removeAttribute('title');
- $('audioLane').closest('.audio-track').classList.add('is-empty');
- $('audioTrack').hidden=true;
- $('audioTrack').style.display='none';
- video.muted=false;
-}
-function setAudioTrack(blob,name,kind){
- if(audioURL)URL.revokeObjectURL(audioURL);
- audioURL=URL.createObjectURL(blob);
- const player=$('audioPlayback');
- player.src=audioURL;player.load();
- $('audioClip').hidden=false;$('audioEmpty').hidden=true;
- $('audioLane').closest('.audio-track').classList.remove('is-empty');
- $('audioTrack').hidden=false;
- $('audioTrack').style.display='flex';
- $('audioClip').style.width='100%';$('audioClip').title=name;
- $('audioClipName').textContent=name;
- $('audioClipName').title=name;
- if(kind==='extracted')video.muted=true;
- drawWave();
- toast(kind==='extracted'?'تم استخراج الصوت وإضافته إلى المسار':'تمت إضافة الملف الصوتي إلى المسار');
-}
-const audioToolsPanel=$('audioToolsPanel'),editToolsPanel=$('editToolsPanel'),audioToolDetail=$('audioToolDetail');
-// Keep the independent audio lane fully collapsed until an audio asset is explicitly added.
-$('audioTrack').hidden=true;$('audioTrack').style.display='none';
-$('audioImportBtn').onclick=()=>{audioToolsPanel.hidden=!audioToolsPanel.hidden;editToolsPanel.hidden=!audioToolsPanel.hidden;if(!audioToolsPanel.hidden){audioToolDetail.hidden=true;audioToolDetail.innerHTML='';}};
-$('closeAudioTools').onclick=()=>{audioToolsPanel.hidden=true;editToolsPanel.hidden=false;};
-document.querySelectorAll('[data-audio-tool]').forEach(button=>button.addEventListener('click',()=>{
- const tool=button.dataset.audioTool;
- document.querySelectorAll('[data-audio-tool]').forEach(x=>x.classList.toggle('active',x===button));
- audioToolDetail.hidden=false;
- if(tool==='extract'){audioToolDetail.innerHTML='<strong>استخراج الصوت من فيديو</strong><p>اختر فيديو لاستخراج مساره الصوتي وإضافته إلى الخط الزمني.</p><button type="button" class="audio-action" id="audioExtractAction">اختيار فيديو</button>';$('audioExtractAction').onclick=()=>$('audioFromVideoFile').click();}
- else if(tool==='sounds'){audioToolDetail.innerHTML='<strong>الأصوات</strong><p>أضف صوتاً من ملفات جهازك إلى مسار الصوت.</p><button type="button" class="audio-action" id="audioSoundsAction">اختيار ملف صوتي</button>';$('audioSoundsAction').onclick=()=>$('audioFile').click();}
- else if(tool==='effects'){audioToolDetail.innerHTML='<strong>مؤثرات الصوت</strong><p>ستتوفر هنا أدوات مثل الصدى وتغيير النبرة وتقليل الضوضاء.</p><span class="audio-coming">قريباً</span>';}
- else if(tool==='record'){audioToolDetail.innerHTML='<strong>تسجيل صوتي</strong><p>سجّل تعليقك الصوتي مباشرة من الميكروفون.</p><button type="button" class="audio-action" id="startAudioRecord">● بدء التسجيل</button><span id="recordStatus"></span>';$('startAudioRecord').onclick=()=>startVoiceRecording();}
- else if(tool==='tts'){audioToolDetail.innerHTML='<strong>تحويل النص إلى صوت</strong><textarea id="ttsText" rows="2" placeholder="اكتب النص الذي تريد تحويله إلى تعليق صوتي"></textarea><button type="button" class="audio-action" id="ttsPreview">معاينة القراءة</button><span class="audio-coming">إضافة الصوت الناتج إلى المسار: قريباً</span>';$('ttsPreview').onclick=()=>{const text=$('ttsText').value.trim();if(!text){toast('اكتب النص أولاً');return}if(!('speechSynthesis' in window)){toast('القراءة الصوتية غير مدعومة في هذا المتصفح');return}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(text));};}
- else if(tool==='brand'){audioToolDetail.innerHTML='<strong>موسيقى العلامات التجارية</strong><p>مكتبة موسيقى مخصصة للاستخدام التجاري ستضاف هنا.</p><span class="audio-coming">المكتبة قيد التجهيز</span>';}
-}));
-let voiceRecorder=null,voiceChunks=[];
-async function startVoiceRecording(){
- if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('التسجيل غير مدعوم في هذا المتصفح');return}
- try{
-  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  voiceChunks=[];voiceRecorder=new MediaRecorder(stream);
-  voiceRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceChunks.push(e.data)};
-  voiceRecorder.onstop=()=>{const blob=new Blob(voiceChunks,{type:voiceRecorder.mimeType||'audio/webm'});setAudioTrack(blob,'تسجيل صوتي.webm','file');stream.getTracks().forEach(t=>t.stop());const status=$('recordStatus');if(status)status.textContent='تم حفظ التسجيل في مسار الصوت';};
-  voiceRecorder.start();
-  $('startAudioRecord').textContent='■ إيقاف التسجيل';
-  $('startAudioRecord').onclick=()=>{if(voiceRecorder&&voiceRecorder.state==='recording')voiceRecorder.stop()};
-  $('recordStatus').textContent=' جارٍ التسجيل...';
- }catch(error){toast('تعذر الوصول إلى الميكروفون؛ تحقق من الإذن')}
-}
-$('audioFile').onchange=e=>{
- const f=e.target.files&&e.target.files[0];if(!f)return;
- setAudioTrack(f,f.name,'file');e.target.value='';
-};
-$('audioFromVideoFile').onchange=async e=>{
- const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
- if(!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext)){
-  toast('استخراج الصوت غير مدعوم في هذا المتصفح');return;
- }
- const AudioCtx=window.AudioContext||window.webkitAudioContext;
- const sourceURL=URL.createObjectURL(f),extractor=document.createElement('video');
- extractor.preload='auto';extractor.playsInline=true;extractor.loop=false;
- let context=null,sourceNode=null,recorder=null,timeoutId=0,monitorId=0;
- const chunks=[];let peak=0,finished=false,resolveStopped,rejectStopped;
- const stopped=new Promise((resolve,reject)=>{resolveStopped=resolve;rejectStopped=reject});
- const stopRecorder=()=>{if(recorder&&recorder.state==='recording'){try{recorder.stop()}catch(_){}}};
- const metadata=new Promise((resolve,reject)=>{
-  extractor.addEventListener('loadedmetadata',resolve,{once:true});
-  extractor.addEventListener('error',()=>reject(new Error('تعذر فتح ملف الفيديو؛ جرّب MP4 أو MOV')),{once:true});
- });
- try{
-  context=new AudioCtx();
-  const destination=context.createMediaStreamDestination();
-  sourceNode=context.createMediaElementSource(extractor);
-  const analyser=context.createAnalyser();analyser.fftSize=1024;
-  const silentGain=context.createGain();silentGain.gain.value=0;
-  sourceNode.connect(destination);
-  sourceNode.connect(analyser);analyser.connect(silentGain);silentGain.connect(context.destination);
-  const mimeCandidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
-  const mimeType=typeof MediaRecorder.isTypeSupported==='function'?mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type)):'';
-  try{recorder=new MediaRecorder(destination.stream,mimeType?{mimeType}:undefined)}catch(_){recorder=new MediaRecorder(destination.stream)}
-  recorder.addEventListener('dataavailable',event=>{if(event.data&&event.data.size)chunks.push(event.data)});
-  recorder.addEventListener('stop',()=>resolveStopped(),{once:true});
-  recorder.addEventListener('error',()=>rejectStopped(new Error('حدث خطأ أثناء تسجيل الصوت المستخرج')),{once:true});
-  const buffer=new Uint8Array(analyser.fftSize);
-  const sampleAudio=()=>{
-   if(!recorder||recorder.state!=='recording')return;
-   analyser.getByteTimeDomainData(buffer);
-   for(let i=0;i<buffer.length;i++)peak=Math.max(peak,Math.abs(buffer[i]-128));
-   monitorId=requestAnimationFrame(sampleAudio);
-  };
-  extractor.addEventListener('ended',stopRecorder,{once:true});
-  extractor.addEventListener('timeupdate',()=>{
-   if(isFinite(extractor.duration)&&extractor.duration>0&&extractor.currentTime>=extractor.duration-.12)stopRecorder();
-  });
-  extractor.src=sourceURL;
-  recorder.start(250);
-  monitorId=requestAnimationFrame(sampleAudio);
-  const resumePromise=context.resume();
-  const playPromise=extractor.play();
-  toast('جارٍ استخراج الصوت... اترك الفيديو حتى ينتهي');
-  await Promise.all([metadata,resumePromise,playPromise]);
-  if(!isFinite(extractor.duration)||extractor.duration<=0)throw new Error('مدة الفيديو غير صالحة');
-  timeoutId=setTimeout(stopRecorder,Math.ceil(extractor.duration*1000)+10000);
-  await stopped;
-  finished=true;
-  if(monitorId)cancelAnimationFrame(monitorId);
-  if(!chunks.length)throw new Error('لم ينتج المتصفح ملفاً صوتياً من هذا الفيديو');
-  if(peak<1)throw new Error('لم نعثر على صوت مسموع داخل الفيديو؛ تأكد أن الفيديو يحتوي على صوت');
-  const type=recorder.mimeType||chunks[0].type||'audio/webm';
-  const audioBlob=new Blob(chunks,{type});
-  if(!audioBlob.size)throw new Error('ملف الصوت الناتج فارغ');
-  setAudioTrack(audioBlob,f.name.replace(/\.[^.]+$/,'')+(type.includes('mp4')?'.m4a':'.webm'),'extracted');
- }catch(error){
-  if(!finished)stopRecorder();
-  if(monitorId)cancelAnimationFrame(monitorId);
-  toast(error&&error.message?error.message:'تعذر استخراج الصوت؛ جرّب فيديو بصيغة MP4');
- }finally{
-  if(timeoutId)clearTimeout(timeoutId);
-  try{extractor.pause();extractor.removeAttribute('src');extractor.load()}catch(_){}
-  try{if(sourceNode)sourceNode.disconnect()}catch(_){}
-  try{if(context)await context.close()}catch(_){}
-  URL.revokeObjectURL(sourceURL);
- }
-};
-
+$('videoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(f);video.src=videoURL;$('placeholder').hidden=true;$('videoEmpty').hidden=true;$('videoLane').innerHTML='<div class="clip video-clip" id="videoClip">▣ '+f.name+'</div>';clipOffset=0;clipSelected=false;$('panelTitle').textContent='الفيديو محدد';video.onloadedmetadata=()=>{const sc=$('timelineScroll'),inner=$('timelineInner');sc.scrollLeft=0;timelinePosition=0;timelineLayoutDuration=-1;timelineLayoutViewport=-1;inner.style.transform='translate3d(0,0,0)';setTimelinePosition(0);updateTime();toast('تمت إضافة الفيديو إلى المسار');scrubFramesReady=false;$('scrubPreview').style.display='none';video.style.opacity='1';buildScrubFrames(videoURL,video.duration)};};
+$('audioFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(f);$('audioClip').hidden=false;$('audioEmpty').hidden=true;$('audioClip').style.width='100%';$('audioClip').title=f.name;drawWave();toast('تمت إضافة الملف الصوتي')};
 function drawWave(){const c=$('waveform'),ctx=c.getContext('2d'),w=c.clientWidth||280,h=22;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#7ce5c6';for(let x=2;x<w;x+=5){let n=5+Math.abs(Math.sin(x*.17)*8)+Math.abs(Math.sin(x*.047)*5);ctx.fillRect(x,(h-n)/2,2,n)}}
 $('play').onclick=()=>{if(!video.src){$('videoFile').click();return}if(video.paused)video.play();else video.pause()};
 let timelineAnimation=0;function renderTimelineFrame(){timelineAnimation=0;const d=video.duration||0;if(!d)return;if(!dragState||dragState.kind!=='strip'){const sc=$('timelineScroll');const target=Math.max(0,Math.min(d*PX_PER_SEC,(video.currentTime||0)*PX_PER_SEC));if(Math.abs(timelinePosition-target)>.05)setTimelinePosition(target);}$('timecode').textContent=fmt(video.currentTime||0)+' / '+fmt(d);if(!video.paused&&!video.ended)timelineAnimation=requestAnimationFrame(renderTimelineFrame)}
 function startTimelineAnimation(){if(!timelineAnimation)timelineAnimation=requestAnimationFrame(renderTimelineFrame)}
 function stopTimelineAnimation(){if(timelineAnimation){cancelAnimationFrame(timelineAnimation);timelineAnimation=0}updateTime()}
-video.onplay=()=>{$('play').textContent='Ⅱ';if(audioURL){const a=$('audioPlayback');try{a.currentTime=video.currentTime;a.play().catch(()=>{})}catch(_){}}startTimelineAnimation()};video.onpause=()=>{$('play').textContent='▶';$('audioPlayback').pause();stopTimelineAnimation()};video.onended=()=>{$('audioPlayback').pause();stopTimelineAnimation()};video.addEventListener('seeked',()=>{if(audioURL){const a=$('audioPlayback');if(Math.abs((a.currentTime||0)-(video.currentTime||0))>.2){try{a.currentTime=video.currentTime}catch(_){}}}});
+video.onplay=()=>{$('play').textContent='Ⅱ';startTimelineAnimation()};video.onpause=()=>{$('play').textContent='▶';stopTimelineAnimation()};video.onended=stopTimelineAnimation;
 $('video').onclick=()=>video.paused?video.play():video.pause();
 const timeline=$('timelineScroll');timeline.addEventListener('pointerdown',e=>{if(!video.duration)return;e.preventDefault();video.pause();if(scrubSeekTimer){clearTimeout(scrubSeekTimer);scrubSeekTimer=0}pendingSeekTime=null;dragState={kind:'strip',startX:e.clientX,startScroll:timelinePosition};pendingScrubX=e.clientX;try{timeline.setPointerCapture(e.pointerId)}catch(err){}scheduleScrubFrame()});function captureTimelinePointer(e){if(!dragState||dragState.kind!=='strip')return;e.preventDefault();const samples=e.getCoalescedEvents?e.getCoalescedEvents():null;const last=samples&&samples.length?samples[samples.length-1]:e;pendingScrubX=last.clientX;scheduleScrubFrame()}timeline.addEventListener('pointermove',captureTimelinePointer,{passive:false});if('onpointerrawupdate' in window)timeline.addEventListener('pointerrawupdate',captureTimelinePointer,{passive:false});function endTimelineDrag(e){if(!dragState||dragState.kind!=='strip')return;if(e&&pendingScrubX!==null)pendingScrubX=e.clientX;if(scrubFrame){cancelAnimationFrame(scrubFrame);scrubFrame=0}if(dragState)applyScrubFrame();const finalTime=pendingSeekTime;dragState=null;pendingScrubX=null;if(finalTime!==null&&video.duration){pendingSeekTime=finalTime;if(showScrubFrame(finalTime)){try{video.currentTime=finalTime}catch(err){}}else pumpScrubSeek(true)}else pumpScrubSeek(true)}timeline.addEventListener('pointerup',endTimelineDrag);timeline.addEventListener('pointercancel',endTimelineDrag);timeline.addEventListener('lostpointercapture',()=>{if(dragState){dragState=null;pendingScrubX=null;pendingSeekTime=null}});
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;$('panelTitle').textContent=b.textContent.trim();const c=$('toolControl');c.innerHTML='';if(t==='speed'){c.innerHTML='<div class="slider-row">السرعة <input type="range" min=".25" max="2" step=".25" value="1" id="speedRange"><b id="speedValue">1x</b></div>'; $('speedRange').oninput=e=>{video.playbackRate=+e.target.value;$('speedValue').textContent=e.target.value+'x'}}else if(t==='volume'){c.innerHTML='<div class="slider-row">مستوى الصوت <input type="range" min="0" max="1" step=".05" value="1" id="volumeRange"><b id="volumeValue">100%</b></div>'; $('volumeRange').oninput=e=>{video.volume=+e.target.value;$('volumeValue').textContent=Math.round(e.target.value*100)+'%'}}else if(t==='split'){c.innerHTML='<div class="slider-row">تقسيم عند موضع المؤشر <button id="splitBtn" style="background:#29313b;padding:6px 12px;border-radius:6px">تقسيم المقطع</button></div>'; $('splitBtn').onclick=()=>toast(video.src?'تم تجهيز أمر التقسيم للمرحلة التالية':'أضف فيديو أولاً')}else if(t==='filter'||t==='adjust'){c.innerHTML='<div class="slider-row">شدة التأثير <input type="range" min="0" max="100" value="0" id="effectRange"><b id="effectValue">0</b></div>'; $('effectRange').oninput=e=>{$('effectValue').textContent=e.target.value;video.style.filter=t==='filter'?'saturate('+(1+e.target.value/100)+')':'brightness('+(1+e.target.value/200)+')'}}else if(t==='text'){c.innerHTML='<div class="slider-row"><input id="captionText" placeholder="اكتب النص هنا" style="background:#202430;color:white;border:1px solid #3a4050;border-radius:6px;padding:7px;width:100%"><button id="addCaption" style="background:#29313b;padding:6px 12px;border-radius:6px">إضافة</button></div>'; $('addCaption').onclick=()=>toast($('captionText').value?'تم حفظ النص في النموذج التجريبي':'اكتب نصاً أولاً')}});
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const tab=b.dataset.tab;if(tab==='add'){$('videoFile').click();return}if(tab==='audio'){const p=$('audioToolsPanel'),edit=$('editToolsPanel');p.hidden=!p.hidden;edit.hidden=!p.hidden;if(!p.hidden){$('audioToolDetail').hidden=true;$('audioToolDetail').innerHTML='';}return}if(tab==='edit'){$('audioToolsPanel').hidden=true;$('editToolsPanel').hidden=false;$('panelTitle').textContent='أدوات التحرير';$('toolControl').innerHTML='';return}if(tab==='text'){document.querySelector('[data-tool=text]').click();return}if(tab==='effects'){document.querySelector('[data-tool=filter]').click();return}if(tab==='overlay'){$('imageFile').click();return}if(['filterPanel','stickers','background','ratio'].includes(tab)){showCreativeTool(tab);return}toast('قسم '+b.textContent.trim()+' قيد التجهيز')});
-function showCreativeTool(tab){
- const panel=$('editToolsPanel'),control=$('toolControl');$('audioToolsPanel').hidden=true;panel.hidden=false;control.innerHTML='';
- const titles={filterPanel:'فلاتر الفيديو',stickers:'الملصقات',background:'الخلفية',ratio:'نسبة العرض إلى الارتفاع'};
- $('panelTitle').textContent=titles[tab]||'أدوات';
- if(tab==='filterPanel'){
-  const filters=[['أصلي','none','◻'],['سينمائي','contrast(1.18) saturate(1.12) brightness(.96)','🎬'],['دافئ','sepia(.28) saturate(1.25)','🌅'],['بارد','saturate(.88) hue-rotate(12deg)','❄️'],['حيوي','saturate(1.55) contrast(1.08)','🌈'],['أبيض وأسود','grayscale(1)','◐'],['قديم','sepia(.55) contrast(1.08)','📽️'],['ناعم','brightness(1.08) saturate(.88)','☁️']];
-  control.innerHTML='<div class="creative-strip">'+filters.map((f,i)=>'<button class="creative-tile filter-tile" data-filter-index="'+i+'"><span class="filter-swatch filter-'+i+'">'+f[2]+'</span><small>'+f[0]+'</small></button>').join('')+'</div><div class="creative-note">اختر الفلتر لمعاينة تأثيره مباشرة على الفيديو.</div>';
-  control.querySelectorAll('[data-filter-index]').forEach(btn=>btn.onclick=()=>{control.querySelectorAll('[data-filter-index]').forEach(x=>x.classList.toggle('chosen',x===btn));const f=filters[+btn.dataset.filterIndex];video.style.filter=f[1]==='none'?'none':f[1];const scrub=$('scrubPreview');scrub.style.filter=video.style.filter;toast('تم تطبيق فلتر '+f[0]);});
- }else if(tab==='stickers'){
-  const stickers=['❤️','🔥','✨','😂','😍','⭐','⚡','🌹','👑','🎬','☀️','💯'];
-  control.innerHTML='<div class="creative-strip sticker-picker">'+stickers.map((v,i)=>'<button class="sticker-choice" data-sticker="'+v+'">'+v+'</button>').join('')+'</div><div class="creative-actions"><button id="removeSticker" class="creative-secondary">إزالة الملصق</button></div><div class="creative-note">اختر ملصقاً لإظهاره فوق معاينة الفيديو.</div>';
-  control.querySelectorAll('[data-sticker]').forEach(btn=>btn.onclick=()=>{const layer=$('stickerOverlay');layer.textContent=btn.dataset.sticker;layer.hidden=false;layer.classList.add('visible');toast('تمت إضافة الملصق إلى المعاينة')});
-  $('removeSticker').onclick=()=>{$('stickerOverlay').textContent='';$('stickerOverlay').classList.remove('visible');toast('تمت إزالة الملصق')};
- }else if(tab==='background'){
-  const colors=[['أسود','#000000'],['أبيض','#ffffff'],['رمادي','#555963'],['بنفسجي','#38265e'],['أزرق','#173c68'],['وردي','#713d59'],['أخضر','#234c3b']];
-  control.innerHTML='<div class="creative-strip">'+colors.map((c,i)=>'<button class="creative-tile bg-tile" data-bg="'+c[1]+'"><span class="color-swatch" style="background:'+c[1]+'"></span><small>'+c[0]+'</small></button>').join('')+'</div><div class="creative-actions"><button id="bgGradient" class="creative-secondary">تدرج سينمائي</button><button id="bgReset" class="creative-secondary">إعادة الضبط</button></div><div class="creative-note">الخلفية تظهر حول الفيديو حسب نسبة أبعاده.</div>';
-  control.querySelectorAll('[data-bg]').forEach(btn=>btn.onclick=()=>{$('preview').style.background=btn.dataset.bg;control.querySelectorAll('[data-bg]').forEach(x=>x.classList.toggle('chosen',x===btn));});
-  $('bgGradient').onclick=()=>{$('preview').style.background='linear-gradient(145deg,#17243d,#08090d 55%,#392449)'};
-  $('bgReset').onclick=()=>{$('preview').style.background='#000'};
- }else if(tab==='ratio'){
-  const ratios=[['9:16','9 / 16'],['1:1','1 / 1'],['16:9','16 / 9'],['4:3','4 / 3'],['3:4','3 / 4']];
-  control.innerHTML='<div class="ratio-options">'+ratios.map((r,i)=>'<button class="ratio-choice '+(i===0?'chosen':'')+'" data-ratio="'+r[1]+'"><span class="ratio-icon ratio-'+i+'"></span><b>'+r[0]+'</b></button>').join('')+'</div><div class="creative-note">اختر مقاس الفيديو المناسب لـ TikTok أو Instagram أو YouTube.</div>';
-  control.querySelectorAll('[data-ratio]').forEach(btn=>btn.onclick=()=>{const preview=$('preview');preview.style.aspectRatio=btn.dataset.ratio;preview.style.width='100%';preview.style.height='auto';preview.style.maxHeight='42dvh';preview.style.minHeight='130px';preview.style.maxWidth='360px';control.querySelectorAll('[data-ratio]').forEach(x=>x.classList.toggle('chosen',x===btn));toast('تم تغيير المعاينة إلى '+btn.textContent.trim());});
- }
-}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='add'){$('videoFile').click();return}if(b.dataset.tab==='audio'){$('audioFile').click();return}if(b.dataset.tab==='edit'){$('panelTitle').textContent='أدوات التحرير';return}if(b.dataset.tab==='text'){document.querySelector('[data-tool=text]').click();return}if(b.dataset.tab==='effects'){document.querySelector('[data-tool=filter]').click();return}if(b.dataset.tab==='overlay'){$('imageFile').click();return}toast('قسم '+b.textContent.trim()+' قيد التجهيز')});
 $('closePanel').onclick=()=>{$('toolControl').innerHTML='';document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));$('panelTitle').textContent='أدوات التحرير'};
 $('exportBtn').onclick=()=>toast('هذه نسخة تصميم تجريبية وليست أداة تصدير نهائية');
 $('undo').onclick=()=>toast('لا توجد تعديلات للتراجع عنها');$('redo').onclick=()=>toast('لا توجد تعديلات لإعادتها');
 $('preview').ondblclick=()=>$('videoFile').click();
 $('timelineInner').style.width='100%';window.addEventListener('resize',()=>{positionPlayhead();if(!$('audioClip').hidden)drawWave()});requestAnimationFrame(positionPlayhead);
-
-/* Interactive editing model: clip layers, draggable timeline blocks and interpolated keyframes. */
-let cliporaLayers=[],cliporaSelectedId='main',cliporaLayerSeq=0,cliporaMainLayer=null,cliporaDrag=null,cliporaActiveTool='';
-const cliporaProps=['x','y','scale','rotation','opacity'];
-const cliporaDefaults={x:0,y:0,scale:100,rotation:0,opacity:100};
-function cliporaDuration(){return Math.max(.1,video.duration||30)}
-function cliporaNow(){return Math.max(0,Math.min(cliporaDuration(),video.currentTime||0))}
-function cliporaLayer(id){return id==='main'?cliporaMainLayer:cliporaLayers.find(x=>x.id===id)}
-function cliporaSelected(){return cliporaLayer(cliporaSelectedId)||cliporaMainLayer}
-function cliporaNewId(){cliporaLayerSeq++;return 'layer-'+cliporaLayerSeq}
-function cliporaSafeName(v){return String(v||'عنصر').slice(0,36)}
-function cliporaApplyLayer(layer,time){
- if(!layer)return;
- const t=Math.max(layer.start,Math.min(layer.start+layer.duration,time));
- const keys=(layer.keyframes||[]).slice().sort((a,b)=>a.time-b.time);
- let values={...layer.props};
- if(keys.length){
-  const first=keys[0],last=keys[keys.length-1];
-  if(t>=first.time&&t<=last.time){
-   let a=first,b=last;
-   for(let i=0;i<keys.length-1;i++){if(t>=keys[i].time&&t<=keys[i+1].time){a=keys[i];b=keys[i+1];break}}
-   const span=Math.max(.0001,b.time-a.time),p=Math.max(0,Math.min(1,(t-a.time)/span));
-   cliporaProps.forEach(k=>values[k]=Number(a.values[k]??layer.props[k])+(Number(b.values[k]??layer.props[k])-Number(a.values[k]??layer.props[k]))*p);
-  }else if(t>last.time){values={...last.values}}
- }
- layer.currentValues=values;
- const transform=layer.id==='main'?'translate('+values.x+'px,'+values.y+'px) scale('+(values.scale/100)+') rotate('+values.rotation+'deg)':'translate(calc(-50% + '+values.x+'px),calc(-50% + '+values.y+'px)) scale('+(values.scale/100)+') rotate('+values.rotation+'deg)';
- if(layer.id==='main'){
-  video.style.transform=transform;video.style.transformOrigin='center center';video.style.opacity=String(values.opacity/100);
-  const scrub=$('scrubPreview');scrub.style.transform=transform;scrub.style.transformOrigin='center center';scrub.style.opacity=String(values.opacity/100);
- }else if(layer.element){
-  layer.element.style.transform=transform;layer.element.style.opacity=String(values.opacity/100);
-  const active=time>=layer.start&&time<=layer.start+layer.duration;
-  layer.element.style.display=active?'flex':'none';
- }
-}
-function cliporaApplyAll(time=cliporaNow()){
- if(cliporaMainLayer)cliporaApplyLayer(cliporaMainLayer,time);
- cliporaLayers.forEach(layer=>cliporaApplyLayer(layer,time));
- cliporaSyncOverlayVideos(time);
-}
-function cliporaSyncOverlayVideos(time){
- cliporaLayers.filter(x=>x.type==='video'&&x.media).forEach(layer=>{
-  const media=layer.media,active=time>=layer.start&&time<=layer.start+layer.duration;
-  if(!active){if(!media.paused)media.pause();return}
-  const local=Math.max(0,Math.min(layer.duration,time-layer.start));
-  if(Math.abs((media.currentTime||0)-local)>.18){try{media.currentTime=local}catch(_){}}
-  if(!video.paused&&media.paused)media.play().catch(()=>{});
-  if(video.paused&&!media.paused)media.pause();
- });
-}
-function cliporaSetSelected(id){
- cliporaSelectedId=id;const layer=cliporaSelected();
- document.querySelectorAll('.layer-clip').forEach(x=>x.classList.toggle('selected',x.dataset.layerId===id));
- document.querySelectorAll('.layer-preview').forEach(x=>x.classList.toggle('active-layer',x.dataset.layerId===id));
- if(layer){$('panelTitle').textContent='تعديل: '+layer.name;if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel()}
-}
-function cliporaMakeMain(){
- if(!video.duration)return;
- cliporaLayers.forEach(layer=>{if(layer.url)URL.revokeObjectURL(layer.url);if(layer.element)layer.element.remove()});cliporaLayers=[];
- cliporaMainLayer={id:'main',type:'main',name:'الفيديو الأساسي',start:0,duration:video.duration,props:{...cliporaDefaults},keyframes:[]};
- cliporaSelectedId='main';cliporaRenderLayerTracks();const mainClip=$('videoClip');if(mainClip){mainClip.addEventListener('pointerdown',e=>e.stopPropagation());mainClip.addEventListener('click',()=>cliporaSetSelected('main'));}cliporaRenderMainKeyframes();cliporaApplyAll(video.currentTime||0);
-}
-function cliporaRenderMainKeyframes(){const clip=$('videoClip');if(!clip||!cliporaMainLayer)return;clip.querySelectorAll('.keyframe-dot').forEach(x=>x.remove());(cliporaMainLayer.keyframes||[]).forEach(key=>{const dot=document.createElement('button');dot.type='button';dot.className='keyframe-dot';dot.title='إطار مفتاحي · '+fmt(key.time);dot.style.left=(key.time/Math.max(.1,cliporaMainLayer.duration)*100)+'%';dot.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()});dot.onclick=e=>{e.preventDefault();e.stopPropagation();video.currentTime=key.time;cliporaApplyAll(key.time);updateTime()};clip.append(dot)})}
-function cliporaRenderLayerTracks(){cliporaRenderMainKeyframes();
- const host=$('layerTracks');if(!host)return;host.innerHTML='';
- const total=cliporaDuration();
- cliporaLayers.forEach(layer=>{
-  const row=document.createElement('div');row.className='layer-track';
-  const name=document.createElement('div');name.className='layer-track-name';name.textContent=layer.name;name.title=layer.name;
-  const lane=document.createElement('div');lane.className='layer-track-lane';lane.dataset.layerId=layer.id;
-  const clip=document.createElement('div');clip.className='layer-clip '+layer.type+(layer.id===cliporaSelectedId?' selected':'');clip.dataset.layerId=layer.id;
-  clip.style.left=(layer.start/total*100)+'%';clip.style.width=(Math.max(.1,layer.duration)/total*100)+'%';clip.textContent=layer.type==='image'?'▧ '+layer.name:layer.type==='text'?'T '+layer.name:layer.type==='sticker'?'☺ '+layer.name:'▣ '+layer.name;
-  const left=document.createElement('span');left.className='layer-handle left';left.dataset.mode='left';
-  const right=document.createElement('span');right.className='layer-handle right';right.dataset.mode='right';
-  clip.append(left,right);
-  (layer.keyframes||[]).forEach(key=>{
-   const dot=document.createElement('button');dot.type='button';dot.className='keyframe-dot';dot.title='إطار مفتاحي · '+fmt(key.time);dot.style.left=((key.time-layer.start)/Math.max(.1,layer.duration)*100)+'%';dot.addEventListener('pointerdown',e=>e.stopPropagation());dot.onclick=e=>{e.stopPropagation();video.currentTime=key.time;cliporaApplyAll(key.time);updateTime()};clip.append(dot);
-  });
-  clip.addEventListener('pointerdown',e=>cliporaStartLayerDrag(e,layer,clip,lane));
-  clip.addEventListener('click',e=>{if(!cliporaDrag)cliporaSetSelected(layer.id)});
-  lane.append(clip);row.append(name,lane);host.append(row);
- });
-}
-function cliporaStartLayerDrag(e,layer,clip,lane){
- if(e.target.classList.contains('keyframe-dot'))return;
- e.preventDefault();e.stopPropagation();
- const mode=e.target.dataset.mode||'move',rect=lane.getBoundingClientRect();
- cliporaDrag={layer,clip,lane,mode,startX:e.clientX,startStart:layer.start,startDuration:layer.duration,laneWidth:rect.width,moved:false,originalKeyTimes:(layer.keyframes||[]).map(k=>k.time)};
- clip.classList.add('dragging');cliporaSetSelected(layer.id);
- try{clip.setPointerCapture(e.pointerId)}catch(_){}
-}
-document.addEventListener('pointermove',e=>{
- if(!cliporaDrag)return;
- const d=cliporaDrag,delta=(e.clientX-d.startX)/Math.max(1,d.laneWidth)*cliporaDuration();
- if(Math.abs(e.clientX-d.startX)>3)d.moved=true;
- if(d.mode==='left'){
-  const end=d.startStart+d.startDuration,newStart=Math.max(0,Math.min(end-.1,d.startStart+delta));
-  d.layer.start=newStart;d.layer.duration=end-newStart;
- }else if(d.mode==='right'){
-  d.layer.duration=Math.max(.1,Math.min(cliporaDuration()-d.startStart,d.startDuration+delta));
- }else{
-  d.layer.start=Math.max(0,Math.min(cliporaDuration()-d.startDuration,d.startStart+delta));const shift=d.layer.start-d.startStart;d.layer.keyframes.forEach((k,i)=>k.time=d.originalKeyTimes[i]+shift);
- }
- d.clip.style.left=(d.layer.start/cliporaDuration()*100)+'%';d.clip.style.width=(d.layer.duration/cliporaDuration()*100)+'%';
- (d.layer.keyframes||[]).forEach(k=>{const dot=[...d.clip.querySelectorAll('.keyframe-dot')].find(x=>x.title==='إطار مفتاحي · '+fmt(k.time));if(dot)dot.style.left=((k.time-d.layer.start)/Math.max(.1,d.layer.duration)*100)+'%'});
-},{passive:false});
-document.addEventListener('pointerup',()=>{if(!cliporaDrag)return;cliporaDrag.clip.classList.remove('dragging');const layer=cliporaDrag.layer;cliporaDrag=null;cliporaRenderLayerTracks();cliporaApplyAll(cliporaNow());if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel()});
-document.addEventListener('pointercancel',()=>{if(cliporaDrag){cliporaDrag=null;cliporaRenderLayerTracks()}});
-function cliporaCreateLayer(type,fileOrText){
- const id=cliporaNewId(),start=cliporaNow(),duration=Math.max(.5,(video.duration||10)-start);
- const layer={id,type,name:type==='text'?'نص جديد':type==='sticker'?'ملصق':cliporaSafeName(fileOrText.name),start,duration,props:{...cliporaDefaults},keyframes:[],url:null,element:null,media:null};
- const el=document.createElement('div');el.className='layer-preview';el.dataset.layerId=id;
- if(type==='image'){layer.url=URL.createObjectURL(fileOrText);const img=document.createElement('img');img.src=layer.url;img.alt=layer.name;el.append(img)}
- else if(type==='video'){layer.url=URL.createObjectURL(fileOrText);const media=document.createElement('video');media.src=layer.url;media.muted=true;media.playsInline=true;media.preload='auto';el.append(media);layer.media=media}
- else if(type==='text'){const span=document.createElement('div');span.className='layer-text-content';span.textContent=fileOrText;layer.name=cliporaSafeName(fileOrText);el.append(span)}
- else if(type==='sticker'){const span=document.createElement('div');span.className='layer-sticker-content';span.textContent=fileOrText;layer.name='ملصق '+fileOrText;el.append(span)}
- layer.element=el;$('preview').append(el);cliporaLayers.push(layer);cliporaRenderLayerTracks();cliporaSetSelected(id);cliporaApplyAll(cliporaNow());toast('تمت إضافة طبقة جديدة إلى الخط الزمني');
-}
-function cliporaRenderLayerPanel(){
- const c=$('toolControl');c.innerHTML='<div class="layer-panel"><div class="layer-actions"><button id="addImageLayer">＋ صورة</button><button id="addVideoLayer">＋ فيديو</button><button id="addTextLayer">T نص</button><button id="addStickerLayer">☺ ملصق</button></div><div class="layer-actions"><button id="deleteLayer" class="layer-delete">حذف الطبقة المحددة</button><button id="selectMainLayer">تحديد الفيديو الأساسي</button></div><div class="layer-empty-note">اسحب المقطع على المسار لتغيير توقيته، واسحب حافتيه لتقصير مدته أو تمديدها.</div><input id="newLayerText" type="text" placeholder="اكتب النص الذي تريد إضافته كطبقة"><div id="stickerChoices" class="layer-actions"><button data-new-sticker="✨">✨</button><button data-new-sticker="🔥">🔥</button><button data-new-sticker="❤️">❤️</button><button data-new-sticker="👑">👑</button></div></div>';
- $('addImageLayer').onclick=()=>$('imageFile').click();$('addVideoLayer').onclick=()=>$('overlayVideoFile').click();
- $('addTextLayer').onclick=()=>{const v=$('newLayerText').value.trim();if(v)cliporaCreateLayer('text',v);else toast('اكتب النص أولاً')};
- $('addStickerLayer').onclick=()=>cliporaCreateLayer('sticker','✨');
- $('stickerChoices').querySelectorAll('[data-new-sticker]').forEach(b=>b.onclick=()=>cliporaCreateLayer('sticker',b.dataset.newSticker));
- $('deleteLayer').onclick=()=>{const layer=cliporaLayer(cliporaSelectedId);if(!layer||layer.id==='main'){toast('لا يمكن حذف الفيديو الأساسي');return}if(layer.url)URL.revokeObjectURL(layer.url);if(layer.element)layer.element.remove();cliporaLayers=cliporaLayers.filter(x=>x.id!==layer.id);cliporaSelectedId='main';cliporaRenderLayerTracks();if(cliporaActiveTool==='layers')cliporaRenderLayerPanel();else if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel();toast('تم حذف الطبقة')};
- $('selectMainLayer').onclick=()=>cliporaSetSelected('main');
-}
-function cliporaRenderKeyframePanel(){
- const c=$('toolControl'),layer=cliporaSelected();if(!layer){c.innerHTML='<div class="layer-empty-note">أضف فيديو أولاً لاستخدام الإطارات المفتاحية.</div>';return}
- const values=layer.currentValues||layer.props,now=cliporaNow(),has=(layer.keyframes||[]).some(k=>Math.abs(k.time-now)<.04);
- c.innerHTML='<div class="keyframe-panel"><div class="keyframe-toolbar"><button class="keyframe-add" id="addKeyframe">◆ إضافة إطار مفتاحي</button><button id="removeKeyframe">إزالة إطار عند المؤشر</button></div><div class="keyframe-meta"><span>'+layer.name+'</span><span>'+fmt(now)+' · '+(layer.keyframes||[]).length+' إطار</span></div>'+[['scale','الحجم',25,250,1],['rotation','الدوران',-180,180,1],['x','أفقي',-200,200,1],['y','عمودي',-200,200,1],['opacity','الشفافية',0,100,1]].map(([key,label,min,max,step])=>'<label class="keyframe-row"><span>'+label+'</span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+Math.round(values[key]??layer.props[key])+'" data-prop="'+key+'"><output>'+Math.round(values[key]??layer.props[key])+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px')+'</output></label>').join('')+'</div>';
- c.querySelectorAll('[data-prop]').forEach(input=>input.oninput=()=>{const key=input.dataset.prop,val=+input.value,t=cliporaNow();let at=(layer.keyframes||[]).find(k=>Math.abs(k.time-t)<.04);if(layer.keyframes.length&&!at){at={time:t,values:{...(layer.currentValues||layer.props)}};layer.keyframes.push(at);layer.keyframes.sort((a,b)=>a.time-b.time)}if(at)at.values[key]=val;else layer.props[key]=val;input.nextElementSibling.textContent=val+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px');cliporaApplyAll(t);cliporaRenderLayerTracks()});
- $('addKeyframe').onclick=()=>{const t=cliporaNow();layer.keyframes=layer.keyframes||[];const existing=layer.keyframes.find(k=>Math.abs(k.time-t)<.04);const valuesNow=layer.currentValues||layer.props;if(existing)existing.values={...valuesNow};else layer.keyframes.push({time:t,values:{...valuesNow}});layer.keyframes.sort((a,b)=>a.time-b.time);cliporaRenderKeyframePanel();cliporaRenderLayerTracks();toast('تمت إضافة إطار مفتاحي عند '+fmt(t))};
- $('removeKeyframe').onclick=()=>{const before=layer.keyframes.length;layer.keyframes=layer.keyframes.filter(k=>Math.abs(k.time-now)>=.04);if(before===layer.keyframes.length)toast('لا يوجد إطار عند هذا الموضع');else{cliporaRenderKeyframePanel();cliporaRenderLayerTracks();cliporaApplyAll(now);toast('تم حذف الإطار المفتاحي')}};
-}
-function cliporaOpenTool(tool){
- cliporaActiveTool=tool;document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x.dataset.tool===tool));
- $('audioToolsPanel').hidden=true;$('editToolsPanel').hidden=false;
- if(tool==='keyframes'){ $('panelTitle').textContent='الإطارات المفتاحية';cliporaRenderKeyframePanel()}
- else if(tool==='layers'){$('panelTitle').textContent='الطبقات';cliporaRenderLayerPanel()}
-}
-document.querySelectorAll('[data-tool="keyframes"],[data-tool="layers"]').forEach(b=>b.onclick=()=>cliporaOpenTool(b.dataset.tool));
-$('imageFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)cliporaCreateLayer('image',f);e.target.value=''});
-$('overlayVideoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)cliporaCreateLayer('video',f);e.target.value=''});
-video.addEventListener('loadedmetadata',()=>setTimeout(()=>{cliporaMakeMain();if(cliporaActiveTool==='keyframes')cliporaRenderKeyframePanel()},0));
-video.addEventListener('timeupdate',()=>cliporaApplyAll(video.currentTime||0));
-video.addEventListener('seeked',()=>{cliporaApplyAll(video.currentTime||0);if(cliporaActiveTool==='keyframes'&&!cliporaDrag)cliporaRenderKeyframePanel()});
-video.addEventListener('play',()=>cliporaLayers.filter(x=>x.media).forEach(x=>{const t=video.currentTime-x.start;if(t>=0&&t<x.duration){try{x.media.currentTime=t}catch(_){}x.media.play().catch(()=>{})}}));
-video.addEventListener('pause',()=>cliporaLayers.filter(x=>x.media).forEach(x=>x.media.pause()));
-document.querySelectorAll('[data-tool="keyframes"],[data-tool="layers"]').forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')cliporaOpenTool(b.dataset.tool)}));
 </script>
 </body></html>
+
+
+/* Timeline origin: video and audio clips extend rightward from the fixed white playhead. */
+.timeline-inner{direction:ltr!important;}
+.timeline-inner .track{direction:ltr!important;}
+.timeline-inner .track .lane{direction:ltr!important;}
+.timeline-inner .track .video-clip{left:0!important;right:auto!important;}
+.timeline-inner .track .audio-clip{margin-left:0!important;margin-right:0!important;}
+
+
+/* CapCut-style track geometry: every clip starts exactly at the fixed playhead and grows to the right. */
+.timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
+.timeline-inner .track-name{position:absolute!important;left:-55px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:36px!important;text-align:center!important;}
+.timeline-inner .track .lane{position:relative!important;display:block!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;margin:0!important;direction:ltr!important;}
+.timeline-inner .track .video-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;margin:0!important;}
+.timeline-inner .track .audio-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;}
+.timeline-inner .track .empty{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;}
+
+
+/* Remove the inner horizontal gutter so clip origin meets the fixed playhead exactly. */
+.timeline-viewport>.timeline-scroll{padding-left:0!important;padding-right:0!important;}
