@@ -294,16 +294,50 @@ body{padding:0;margin:0;overscroll-behavior:none}
 .ratio-icon{display:block;border:1.5px solid #c6ccd8;border-radius:2px;width:16px;height:27px}
 .ratio-1{width:22px;height:22px}.ratio-2{width:30px;height:17px}.ratio-3{width:26px;height:19px}.ratio-4{width:17px;height:24px}
 @media(max-height:640px){.creative-tile{height:55px;flex-basis:56px}.filter-swatch{height:28px}.ratio-choice{height:52px}}
+
+/* Keyframes + multi-layer timeline */
+#toolOptions [data-tool="keyframes"],#toolOptions [data-tool="layers"]{border-color:#3b4651}
+#layerTracks{width:100%;direction:ltr}
+.layer-track{display:flex;align-items:center;gap:6px;margin:5px 0;direction:rtl}
+.layer-track-name{width:45px;flex:none;color:#aeb6c5;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.layer-track-lane{height:39px;position:relative;flex:1;min-width:0;border:1px solid #2b3040;border-radius:5px;background:#171b25;overflow:visible;direction:ltr}
+.layer-clip{position:absolute;top:2px;bottom:2px;min-width:22px;border-radius:5px;background:linear-gradient(100deg,#374d65,#263a50);border:1px solid #6b91b2;color:#f3f7fc;font-size:9px;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:visible;touch-action:none;user-select:none;cursor:grab}
+.layer-clip.selected{border:2px solid #b8f36b;box-shadow:0 0 0 1px #b8f36b55}
+.layer-clip.dragging{cursor:grabbing;filter:brightness(1.2)}
+.layer-clip.image{background:linear-gradient(110deg,#51416d,#31284a);border-color:#9b7cff}
+.layer-clip.text{background:linear-gradient(110deg,#66502b,#47391f);border-color:#d9b46c}
+.layer-clip.video{background:linear-gradient(110deg,#28594f,#193d37);border-color:#56b7a1}
+.layer-handle{position:absolute;top:0;bottom:0;width:9px;background:#ffffff30;z-index:2;touch-action:none}
+.layer-handle.left{left:0;border-radius:5px 0 0 5px}
+.layer-handle.right{right:0;border-radius:0 5px 5px 0}
+.keyframe-dot{position:absolute;top:50%;width:9px;height:9px;padding:0;background:#e8f5a8;border:1px solid #1a2410;transform:translate(-50%,-50%) rotate(45deg);z-index:3;border-radius:1px}
+.keyframe-dot:active{background:#fff}
+.keyframe-panel,.layer-panel{display:flex;flex-direction:column;gap:8px;padding:5px 0 2px}
+.keyframe-toolbar,.layer-actions{display:flex;gap:7px;flex-wrap:wrap}
+.keyframe-toolbar button,.layer-actions button,.keyframe-add,.layer-delete{background:#252b37;border:1px solid #3a4352;border-radius:7px;padding:7px 10px;font-size:10px;color:#eef2f8}
+.keyframe-add{background:#b8f36b;color:#10140b;border-color:#b8f36b;font-weight:800}
+.keyframe-row{display:grid;grid-template-columns:55px 1fr 42px;align-items:center;gap:8px;font-size:10px;color:#c2c9d5}
+.keyframe-row input{width:100%;min-width:0;accent-color:#b8f36b}
+.keyframe-row output{direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:#b8f36b}
+.keyframe-meta{font-size:9px;color:#8f98a8;display:flex;justify-content:space-between;gap:8px}
+.layer-preview{position:absolute;z-index:12;left:50%;top:50%;display:flex;align-items:center;justify-content:center;max-width:90%;max-height:90%;transform-origin:center;pointer-events:none;will-change:transform,opacity}
+.layer-preview img,.layer-preview video{display:block;max-width:min(82vw,330px);max-height:30dvh;object-fit:contain}
+.layer-preview .layer-text-content{font-size:30px;font-weight:800;color:#fff;text-shadow:0 2px 8px #000;white-space:pre-wrap;text-align:center;max-width:85vw}
+.layer-preview .layer-sticker-content{font-size:56px;line-height:1}
+.layer-preview.active-layer{outline:1px dashed #b8f36b;outline-offset:5px}
+.layer-panel input[type=text]{width:100%;background:#1b202b;color:#fff;border:1px solid #343d4d;border-radius:7px;padding:8px;font-size:11px}
+.layer-empty-note{font-size:9px;color:#858e9f}
+@media(max-height:650px){.layer-track-lane{height:34px}.layer-clip{font-size:8px}.keyframe-row{gap:5px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><button class="back" aria-label="رجوع">‹</button><div class="project">مشروع جديد<small>Clipora Studio · UI Lab</small></div><button class="export" id="exportBtn">تصدير</button></header>
 <section class="preview-area"><div class="preview" id="preview"><div class="placeholder" id="placeholder"><b>＋</b>أضف فيديو لبدء المونتاج</div><video id="video" playsinline></video><canvas id="scrubPreview" width="320" height="180" aria-hidden="true"></canvas><div id="stickerOverlay" class="sticker-overlay" aria-live="polite"></div></div><div class="preview-controls"><button id="undo" title="تراجع">↶</button><button id="play" title="تشغيل">▶</button><button id="redo" title="إعادة">↷</button><span class="timecode" id="timecode">00:00 / 00:00</span></div></section>
-<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track audio-track"><div class="lane" id="audioLane"><div class="empty audio-empty" id="audioEmpty"><span>أضف موسيقى أو تعليقاً صوتياً</span></div><div class="clip audio-clip" id="audioClip" hidden><span id="audioClipName"></span><canvas id="waveform"></canvas></div></div><div class="track-name audio-track-label"><span>صوت</span><button type="button" class="audio-import-trigger" id="audioImportBtn" aria-label="أدوات الصوت" title="أدوات الصوت">＋</button></div></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
-<section class="audio-tools-panel" id="audioToolsPanel" hidden><div class="audio-tools-heading"><strong>أدوات الصوت</strong><button type="button" id="closeAudioTools" aria-label="إغلاق">×</button></div><div class="audio-tools-grid"><button type="button" data-audio-tool="extract"><i>⇧</i><span>استخراج الصوت</span></button><button type="button" data-audio-tool="sounds"><i>♫</i><span>الأصوات</span></button><button type="button" data-audio-tool="effects"><i>〰</i><span>مؤثرات الصوت</span></button><button type="button" data-audio-tool="record"><i>●</i><span>تسجيل</span></button><button type="button" data-audio-tool="tts"><i>T</i><span>تحويل النص إلى صوت</span></button><button type="button" data-audio-tool="brand"><i>♬</i><span>موسيقى العلامات التجارية</span></button></div><div id="audioToolDetail" class="audio-tool-detail" hidden></div></section><section class="tool-panel" id="editToolsPanel"><div class="tool-panel-head"><strong id="panelTitle">أدوات التحرير</strong><button id="closePanel">إغلاق</button></div><div class="tool-options" id="toolOptions"><button data-tool="split"><i>✂</i>تقسيم</button><button data-tool="speed"><i>◷</i>السرعة</button><button data-tool="volume"><i>🔊</i>الصوت</button><button data-tool="filter"><i>◐</i>الفلاتر</button><button data-tool="adjust"><i>☼</i>ضبط</button><button data-tool="text"><i>T</i>نص</button></div><div id="toolControl"></div></section>
+<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track audio-track"><div class="lane" id="audioLane"><div class="empty audio-empty" id="audioEmpty"><span>أضف موسيقى أو تعليقاً صوتياً</span></div><div class="clip audio-clip" id="audioClip" hidden><span id="audioClipName"></span><canvas id="waveform"></canvas></div></div><div class="track-name audio-track-label"><span>صوت</span><button type="button" class="audio-import-trigger" id="audioImportBtn" aria-label="أدوات الصوت" title="أدوات الصوت">＋</button></div></div><div id="layerTracks"></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
+<section class="audio-tools-panel" id="audioToolsPanel" hidden><div class="audio-tools-heading"><strong>أدوات الصوت</strong><button type="button" id="closeAudioTools" aria-label="إغلاق">×</button></div><div class="audio-tools-grid"><button type="button" data-audio-tool="extract"><i>⇧</i><span>استخراج الصوت</span></button><button type="button" data-audio-tool="sounds"><i>♫</i><span>الأصوات</span></button><button type="button" data-audio-tool="effects"><i>〰</i><span>مؤثرات الصوت</span></button><button type="button" data-audio-tool="record"><i>●</i><span>تسجيل</span></button><button type="button" data-audio-tool="tts"><i>T</i><span>تحويل النص إلى صوت</span></button><button type="button" data-audio-tool="brand"><i>♬</i><span>موسيقى العلامات التجارية</span></button></div><div id="audioToolDetail" class="audio-tool-detail" hidden></div></section><section class="tool-panel" id="editToolsPanel"><div class="tool-panel-head"><strong id="panelTitle">أدوات التحرير</strong><button id="closePanel">إغلاق</button></div><div class="tool-options" id="toolOptions"><button data-tool="split"><i>✂</i>تقسيم</button><button data-tool="speed"><i>◷</i>السرعة</button><button data-tool="volume"><i>🔊</i>الصوت</button><button data-tool="filter"><i>◐</i>الفلاتر</button><button data-tool="adjust"><i>☼</i>ضبط</button><button data-tool="text"><i>T</i>نص</button><button data-tool="keyframes"><i>◆</i>إطارات</button><button data-tool="layers"><i>▤</i>الطبقات</button></div><div id="toolControl"></div></section>
 <nav class="bottom-tools"><button data-tab="edit" class="active"><b>✂</b>تعديل</button><button data-tab="audio"><b>♫</b>الصوت</button><button data-tab="filterPanel"><b>◐</b>الفلاتر</button><button data-tab="stickers"><b>☺</b>الملصقات</button><button data-tab="background"><b>▧</b>الخلفية</button><button data-tab="ratio"><b>▣</b>النسبة</button><button data-tab="text"><b>T</b>النص</button><button data-tab="effects"><b>✧</b>التأثيرات</button><button data-tab="overlay"><b>▤</b>تراكب</button><button data-tab="add" class="add"><b>＋</b>إضافة</button></nav>
-<input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*"><input class="file-input" id="audioFromVideoFile" type="file" accept="video/*"><audio id="audioPlayback" preload="metadata" hidden></audio>
+<input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="overlayVideoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*"><input class="file-input" id="audioFromVideoFile" type="file" accept="video/*"><audio id="audioPlayback" preload="metadata" hidden></audio>
 <div class="toast" id="toast"></div>
 </div>
 <script>
@@ -533,5 +567,154 @@ $('exportBtn').onclick=()=>toast('هذه نسخة تصميم تجريبية ول
 $('undo').onclick=()=>toast('لا توجد تعديلات للتراجع عنها');$('redo').onclick=()=>toast('لا توجد تعديلات لإعادتها');
 $('preview').ondblclick=()=>$('videoFile').click();
 $('timelineInner').style.width='100%';window.addEventListener('resize',()=>{positionPlayhead();if(!$('audioClip').hidden)drawWave()});requestAnimationFrame(positionPlayhead);
+
+/* Interactive editing model: clip layers, draggable timeline blocks and interpolated keyframes. */
+let cliporaLayers=[],cliporaSelectedId='main',cliporaLayerSeq=0,cliporaMainLayer=null,cliporaDrag=null;
+const cliporaProps=['x','y','scale','rotation','opacity'];
+const cliporaDefaults={x:0,y:0,scale:100,rotation:0,opacity:100};
+function cliporaDuration(){return Math.max(.1,video.duration||30)}
+function cliporaNow(){return Math.max(0,Math.min(cliporaDuration(),video.currentTime||0))}
+function cliporaLayer(id){return id==='main'?cliporaMainLayer:cliporaLayers.find(x=>x.id===id)}
+function cliporaSelected(){return cliporaLayer(cliporaSelectedId)||cliporaMainLayer}
+function cliporaNewId(){cliporaLayerSeq++;return 'layer-'+cliporaLayerSeq}
+function cliporaSafeName(v){return String(v||'عنصر').slice(0,36)}
+function cliporaApplyLayer(layer,time){
+ if(!layer)return;
+ const t=Math.max(layer.start,Math.min(layer.start+layer.duration,time));
+ const keys=(layer.keyframes||[]).slice().sort((a,b)=>a.time-b.time);
+ let values={...layer.props};
+ if(keys.length){
+  const first=keys[0],last=keys[keys.length-1];
+  if(t>=first.time&&t<=last.time){
+   let a=first,b=last;
+   for(let i=0;i<keys.length-1;i++){if(t>=keys[i].time&&t<=keys[i+1].time){a=keys[i];b=keys[i+1];break}}
+   const span=Math.max(.0001,b.time-a.time),p=Math.max(0,Math.min(1,(t-a.time)/span));
+   cliporaProps.forEach(k=>values[k]=Number(a.values[k]??layer.props[k])+(Number(b.values[k]??layer.props[k])-Number(a.values[k]??layer.props[k]))*p);
+  }else if(t>last.time){values={...last.values}}
+ }
+ layer.currentValues=values;
+ const transform='translate(calc(-50% + '+values.x+'px),calc(-50% + '+values.y+'px)) scale('+(values.scale/100)+') rotate('+values.rotation+'deg)';
+ if(layer.id==='main'){
+  video.style.transform=transform;video.style.opacity=String(values.opacity/100);
+  const scrub=$('scrubPreview');scrub.style.transform=transform;scrub.style.opacity=String(values.opacity/100);
+ }else if(layer.element){
+  layer.element.style.transform=transform;layer.element.style.opacity=String(values.opacity/100);
+  const active=time>=layer.start&&time<=layer.start+layer.duration;
+  layer.element.style.display=active?'flex':'none';
+ }
+}
+function cliporaApplyAll(time=cliporaNow()){
+ if(cliporaMainLayer)cliporaApplyLayer(cliporaMainLayer,time);
+ cliporaLayers.forEach(layer=>cliporaApplyLayer(layer,time));
+ cliporaSyncOverlayVideos(time);
+}
+function cliporaSyncOverlayVideos(time){
+ cliporaLayers.filter(x=>x.type==='video'&&x.media).forEach(layer=>{
+  const media=layer.media,active=time>=layer.start&&time<=layer.start+layer.duration;
+  if(!active){if(!media.paused)media.pause();return}
+  const local=Math.max(0,Math.min(layer.duration,time-layer.start));
+  if(Math.abs((media.currentTime||0)-local)>.18){try{media.currentTime=local}catch(_){}}
+  if(!video.paused&&media.paused)media.play().catch(()=>{});
+  if(video.paused&&!media.paused)media.pause();
+ });
+}
+function cliporaSetSelected(id){
+ cliporaSelectedId=id;const layer=cliporaSelected();
+ document.querySelectorAll('.layer-clip').forEach(x=>x.classList.toggle('selected',x.dataset.layerId===id));
+ document.querySelectorAll('.layer-preview').forEach(x=>x.classList.toggle('active-layer',x.dataset.layerId===id));
+ if(layer){$('panelTitle').textContent='تعديل: '+layer.name;cliporaRenderKeyframePanel()}
+}
+function cliporaMakeMain(){
+ if(!video.duration)return;
+ cliporaMainLayer={id:'main',type:'main',name:'الفيديو الأساسي',start:0,duration:video.duration,props:{...cliporaDefaults},keyframes:[]};
+ cliporaSelectedId='main';cliporaRenderLayerTracks();cliporaApplyAll(video.currentTime||0);
+}
+function cliporaRenderLayerTracks(){
+ const host=$('layerTracks');if(!host)return;host.innerHTML='';
+ const total=cliporaDuration();
+ cliporaLayers.forEach(layer=>{
+  const row=document.createElement('div');row.className='layer-track';
+  const name=document.createElement('div');name.className='layer-track-name';name.textContent=layer.name;name.title=layer.name;
+  const lane=document.createElement('div');lane.className='layer-track-lane';lane.dataset.layerId=layer.id;
+  const clip=document.createElement('div');clip.className='layer-clip '+layer.type+(layer.id===cliporaSelectedId?' selected':'');clip.dataset.layerId=layer.id;
+  clip.style.left=(layer.start/total*100)+'%';clip.style.width=(Math.max(.1,layer.duration)/total*100)+'%';clip.textContent=layer.type==='image'?'▧ '+layer.name:layer.type==='text'?'T '+layer.name:layer.type==='sticker'?'☺ '+layer.name:'▣ '+layer.name;
+  const left=document.createElement('span');left.className='layer-handle left';left.dataset.mode='left';
+  const right=document.createElement('span');right.className='layer-handle right';right.dataset.mode='right';
+  clip.append(left,right);
+  (layer.keyframes||[]).forEach(key=>{
+   const dot=document.createElement('button');dot.type='button';dot.className='keyframe-dot';dot.title='إطار مفتاحي · '+fmt(key.time);dot.style.left=((key.time-layer.start)/Math.max(.1,layer.duration)*100)+'%';dot.addEventListener('pointerdown',e=>e.stopPropagation());dot.onclick=e=>{e.stopPropagation();video.currentTime=key.time;cliporaApplyAll(key.time);updateTime()};clip.append(dot);
+  });
+  clip.addEventListener('pointerdown',e=>cliporaStartLayerDrag(e,layer,clip,lane));
+  clip.addEventListener('click',e=>{if(!cliporaDrag)cliporaSetSelected(layer.id)});
+  lane.append(clip);row.append(name,lane);host.append(row);
+ });
+}
+function cliporaStartLayerDrag(e,layer,clip,lane){
+ if(e.target.classList.contains('keyframe-dot'))return;
+ e.preventDefault();e.stopPropagation();
+ const mode=e.target.dataset.mode||'move',rect=lane.getBoundingClientRect();
+ cliporaDrag={layer,clip,lane,mode,startX:e.clientX,startStart:layer.start,startDuration:layer.duration,laneWidth:rect.width,moved:false};
+ clip.classList.add('dragging');cliporaSetSelected(layer.id);
+ try{clip.setPointerCapture(e.pointerId)}catch(_){}
+}
+document.addEventListener('pointermove',e=>{
+ if(!cliporaDrag)return;
+ const d=cliporaDrag,delta=(e.clientX-d.startX)/Math.max(1,d.laneWidth)*cliporaDuration();
+ if(Math.abs(e.clientX-d.startX)>3)d.moved=true;
+ if(d.mode==='left'){
+  const end=d.startStart+d.startDuration,newStart=Math.max(0,Math.min(end-.1,d.startStart+delta));
+  d.layer.start=newStart;d.layer.duration=end-newStart;
+ }else if(d.mode==='right'){
+  d.layer.duration=Math.max(.1,Math.min(cliporaDuration()-d.startStart,d.startDuration+delta));
+ }else{
+  d.layer.start=Math.max(0,Math.min(cliporaDuration()-d.startDuration,d.startStart+delta));
+ }
+ d.clip.style.left=(d.layer.start/cliporaDuration()*100)+'%';d.clip.style.width=(d.layer.duration/cliporaDuration()*100)+'%';
+ (d.layer.keyframes||[]).forEach(k=>{const dot=[...d.clip.querySelectorAll('.keyframe-dot')].find(x=>x.title==='إطار مفتاحي · '+fmt(k.time));if(dot)dot.style.left=((k.time-d.layer.start)/Math.max(.1,d.layer.duration)*100)+'%'});
+},{passive:false});
+document.addEventListener('pointerup',()=>{if(!cliporaDrag)return;cliporaDrag.clip.classList.remove('dragging');const layer=cliporaDrag.layer;cliporaDrag=null;cliporaRenderLayerTracks();cliporaApplyAll(cliporaNow());cliporaRenderKeyframePanel()});
+document.addEventListener('pointercancel',()=>{if(cliporaDrag){cliporaDrag=null;cliporaRenderLayerTracks()}});
+function cliporaCreateLayer(type,fileOrText){
+ const id=cliporaNewId(),start=cliporaNow(),duration=Math.max(.5,(video.duration||10)-start);
+ const layer={id,type,name:type==='text'?'نص جديد':type==='sticker'?'ملصق':cliporaSafeName(fileOrText.name),start,duration,props:{...cliporaDefaults},keyframes:[],url:null,element:null,media:null};
+ const el=document.createElement('div');el.className='layer-preview';el.dataset.layerId=id;
+ if(type==='image'){layer.url=URL.createObjectURL(fileOrText);const img=document.createElement('img');img.src=layer.url;img.alt=layer.name;el.append(img)}
+ else if(type==='video'){layer.url=URL.createObjectURL(fileOrText);const media=document.createElement('video');media.src=layer.url;media.muted=true;media.playsInline=true;media.preload='auto';el.append(media);layer.media=media}
+ else if(type==='text'){const span=document.createElement('div');span.className='layer-text-content';span.textContent=fileOrText;layer.name=cliporaSafeName(fileOrText);el.append(span)}
+ else if(type==='sticker'){const span=document.createElement('div');span.className='layer-sticker-content';span.textContent=fileOrText;layer.name='ملصق '+fileOrText;el.append(span)}
+ layer.element=el;$('preview').append(el);cliporaLayers.push(layer);cliporaRenderLayerTracks();cliporaSetSelected(id);cliporaApplyAll(cliporaNow());toast('تمت إضافة طبقة جديدة إلى الخط الزمني');
+}
+function cliporaRenderLayerPanel(){
+ const c=$('toolControl');c.innerHTML='<div class="layer-panel"><div class="layer-actions"><button id="addImageLayer">＋ صورة</button><button id="addVideoLayer">＋ فيديو</button><button id="addTextLayer">T نص</button><button id="addStickerLayer">☺ ملصق</button></div><div class="layer-actions"><button id="deleteLayer" class="layer-delete">حذف الطبقة المحددة</button><button id="selectMainLayer">تحديد الفيديو الأساسي</button></div><div class="layer-empty-note">اسحب المقطع على المسار لتغيير توقيته، واسحب حافتيه لتقصير مدته أو تمديدها.</div><input id="newLayerText" type="text" placeholder="اكتب النص الذي تريد إضافته كطبقة"><div id="stickerChoices" class="layer-actions"><button data-new-sticker="✨">✨</button><button data-new-sticker="🔥">🔥</button><button data-new-sticker="❤️">❤️</button><button data-new-sticker="👑">👑</button></div></div>';
+ $('addImageLayer').onclick=()=>$('imageFile').click();$('addVideoLayer').onclick=()=>$('overlayVideoFile').click();
+ $('addTextLayer').onclick=()=>{const v=$('newLayerText').value.trim();if(v)cliporaCreateLayer('text',v);else toast('اكتب النص أولاً')};
+ $('addStickerLayer').onclick=()=>cliporaCreateLayer('sticker','✨');
+ $('stickerChoices').querySelectorAll('[data-new-sticker]').forEach(b=>b.onclick=()=>cliporaCreateLayer('sticker',b.dataset.newSticker));
+ $('deleteLayer').onclick=()=>{const layer=cliporaLayer(cliporaSelectedId);if(!layer||layer.id==='main'){toast('لا يمكن حذف الفيديو الأساسي');return}if(layer.url)URL.revokeObjectURL(layer.url);if(layer.element)layer.element.remove();cliporaLayers=cliporaLayers.filter(x=>x.id!==layer.id);cliporaSelectedId='main';cliporaRenderLayerTracks();cliporaRenderKeyframePanel();toast('تم حذف الطبقة')};
+ $('selectMainLayer').onclick=()=>cliporaSetSelected('main');
+}
+function cliporaRenderKeyframePanel(){
+ const c=$('toolControl'),layer=cliporaSelected();if(!layer){c.innerHTML='<div class="layer-empty-note">أضف فيديو أولاً لاستخدام الإطارات المفتاحية.</div>';return}
+ const values=layer.currentValues||layer.props,now=cliporaNow(),has=(layer.keyframes||[]).some(k=>Math.abs(k.time-now)<.04);
+ c.innerHTML='<div class="keyframe-panel"><div class="keyframe-toolbar"><button class="keyframe-add" id="addKeyframe">◆ إضافة إطار مفتاحي</button><button id="removeKeyframe">إزالة إطار عند المؤشر</button></div><div class="keyframe-meta"><span>'+layer.name+'</span><span>'+fmt(now)+' · '+(layer.keyframes||[]).length+' إطار</span></div>'+[['scale','الحجم',25,250,1],['rotation','الدوران',-180,180,1],['x','أفقي',-200,200,1],['y','عمودي',-200,200,1],['opacity','الشفافية',0,100,1]].map(([key,label,min,max,step])=>'<label class="keyframe-row"><span>'+label+'</span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+Math.round(values[key]??layer.props[key])+'" data-prop="'+key+'"><output>'+Math.round(values[key]??layer.props[key])+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px')+'</output></label>').join('')+'</div>';
+ c.querySelectorAll('[data-prop]').forEach(input=>input.oninput=()=>{const key=input.dataset.prop,val=+input.value;const at=(layer.keyframes||[]).find(k=>Math.abs(k.time-now)<.04);if(at)at.values[key]=val;else layer.props[key]=val;input.nextElementSibling.textContent=val+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px');cliporaApplyAll(now);cliporaRenderLayerTracks()});
+ $('addKeyframe').onclick=()=>{const t=cliporaNow();layer.keyframes=layer.keyframes||[];const existing=layer.keyframes.find(k=>Math.abs(k.time-t)<.04);const valuesNow=layer.currentValues||layer.props;if(existing)existing.values={...valuesNow};else layer.keyframes.push({time:t,values:{...valuesNow}});layer.keyframes.sort((a,b)=>a.time-b.time);cliporaRenderKeyframePanel();cliporaRenderLayerTracks();toast('تمت إضافة إطار مفتاحي عند '+fmt(t))};
+ $('removeKeyframe').onclick=()=>{const before=layer.keyframes.length;layer.keyframes=layer.keyframes.filter(k=>Math.abs(k.time-now)>=.04);if(before===layer.keyframes.length)toast('لا يوجد إطار عند هذا الموضع');else{cliporaRenderKeyframePanel();cliporaRenderLayerTracks();cliporaApplyAll(now);toast('تم حذف الإطار المفتاحي')}};
+}
+function cliporaOpenTool(tool){
+ document.querySelectorAll('[data-tool]').forEach(x=>x.classList.toggle('active',x.dataset.tool===tool));
+ $('audioToolsPanel').hidden=true;$('editToolsPanel').hidden=false;
+ if(tool==='keyframes'){ $('panelTitle').textContent='الإطارات المفتاحية';cliporaRenderKeyframePanel()}
+ else if(tool==='layers'){$('panelTitle').textContent='الطبقات';cliporaRenderLayerPanel()}
+}
+document.querySelectorAll('[data-tool="keyframes"],[data-tool="layers"]').forEach(b=>b.onclick=()=>cliporaOpenTool(b.dataset.tool));
+$('imageFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)cliporaCreateLayer('image',f);e.target.value=''});
+$('overlayVideoFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)cliporaCreateLayer('video',f);e.target.value=''});
+video.addEventListener('loadedmetadata',()=>setTimeout(()=>{cliporaMakeMain();cliporaRenderKeyframePanel()},0));
+video.addEventListener('timeupdate',()=>cliporaApplyAll(video.currentTime||0));
+video.addEventListener('seeked',()=>cliporaApplyAll(video.currentTime||0));
+video.addEventListener('play',()=>cliporaLayers.filter(x=>x.media).forEach(x=>{const t=video.currentTime-x.start;if(t>=0&&t<x.duration){try{x.media.currentTime=t}catch(_){}x.media.play().catch(()=>{})}}));
+video.addEventListener('pause',()=>cliporaLayers.filter(x=>x.media).forEach(x=>x.media.pause()));
+document.querySelectorAll('[data-tool="keyframes"],[data-tool="layers"]').forEach(b=>b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')cliporaOpenTool(b.dataset.tool)}));
 </script>
 </body></html>
