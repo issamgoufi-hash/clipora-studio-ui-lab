@@ -12,7 +12,12 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#08090d}
 body{height:100dvh;display:flex;justify-content:center;color:#f5f6fa;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .app{width:min(100%,520px);height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0;background:#08090d}
 .preview-frame{position:relative;width:min(52.4vw,371px);aspect-ratio:9/16;height:auto;max-height:calc(100dvh - 180px);margin-top:10.4vh;flex:none;background:#000;border:1px solid #292d38;border-radius:3px;overflow:hidden}
-.timeline-area{position:relative;width:100%;height:24vh;min-height:160px;flex:none;margin-top:2vh;background:transparent;overflow:visible}
+.preview-controls{width:100%;height:58px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 24px;direction:ltr;color:#f4f4f6}
+.control-btn{width:42px;height:48px;padding:0;border:0;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+.control-btn svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.control-btn.play svg{width:36px;height:36px}
+.control-btn:active{opacity:.65}
+.timeline-area{position:relative;width:100%;height:24vh;min-height:160px;flex:none;margin-top:0;background:transparent;overflow:visible}
 .playhead{position:absolute;left:50%;top:0;height:100%;width:2px;background:#fff;box-shadow:0 0 5px #ffffff88;transform:translateX(-50%);pointer-events:none}
 
 @media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}}
@@ -21,9 +26,23 @@ body{height:100dvh;display:flex;justify-content:center;color:#f5f6fa;font-family
 <body>
 <main class="app">
   <section class="preview-frame" aria-label="شاشة معاينة الفيديو"></section>
+  <nav class="preview-controls" aria-label="أزرار المعاينة">
+    <button class="control-btn" type="button" aria-label="تراجع" title="تراجع"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h9a7 7 0 0 1 0 14"/></svg></button>
+    <button class="control-btn" type="button" aria-label="إعادة" title="إعادة"><svg viewBox="0 0 24 24"><path d="m15 4 5 5-5 5"/><path d="M20 9h-9a7 7 0 0 0 0 14"/></svg></button>
+    <button class="control-btn" type="button" aria-label="تراكب" title="تراكب"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="13" rx="1"/><path d="M8 8h13v13H8z"/></svg><span style="font-size:9px;line-height:1">OFF</span></button>
+    <button class="control-btn play" id="previewPlay" type="button" aria-label="تشغيل" title="تشغيل"><svg id="playIcon" viewBox="0 0 24 24"><path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/></svg></button>
+    <button class="control-btn" id="previewFullscreen" type="button" aria-label="ملء الشاشة" title="ملء الشاشة"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></svg></button>
+  </nav>
   <section class="timeline-area" aria-label="موشر منتصف المسار">
     <div class="playhead" aria-hidden="true"></div>
   </section>
 </main>
+<script>
+const playButton=document.getElementById('previewPlay');
+const playIcon=document.getElementById('playIcon');
+let previewIsPlaying=false;
+playButton.addEventListener('click',()=>{previewIsPlaying=!previewIsPlaying;playButton.setAttribute('aria-label',previewIsPlaying?'إيقاف مؤقت':'تشغيل');playIcon.innerHTML=previewIsPlaying?'<path d="M7 4h4v16H7zM15 4h4v16h-4z" fill="currentColor" stroke="none"/>':'<path d="m7 3 14 9-14 9z" fill="currentColor" stroke="none"/>';});
+document.getElementById('previewFullscreen').addEventListener('click',()=>{const frame=document.querySelector('.preview-frame');if(!document.fullscreenElement){frame.requestFullscreen?.();}else{document.exitFullscreen?.();}});
+</script>
 </body>
 </html>
