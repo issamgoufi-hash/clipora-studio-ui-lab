@@ -1,413 +1,58 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Clipora Studio UI Lab</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>Clipora Studio — Preview</title>
 <style>
-:root{color-scheme:dark;--bg:#08090d;--panel:#11131a;--panel2:#191c25;--line:#292d38;--muted:#858b9b;--text:#f5f6fa;--accent:#a8f05a;--purple:#9b7cff}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07080c;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{padding:0 0 env(safe-area-inset-bottom)}button,input{font:inherit}button{color:inherit;border:0;cursor:pointer}.app{width:min(100%,520px);min-height:100dvh;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}.top{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--line);flex:none}.back{background:none;font-size:23px;color:#d8dbe4}.project{font-size:14px;font-weight:700}.project small{display:block;color:var(--muted);font-size:10px;font-weight:400}.export{background:var(--accent);color:#10140b;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:800}.preview-area{padding:10px 12px 8px;background:#090a0f}.preview{height:min(43dvh,390px);min-height:220px;background:#020204;border:1px solid #1b1e27;border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.preview video{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}.preview #scrubPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;pointer-events:none;z-index:5;image-rendering:auto}.placeholder{text-align:center;color:#747b8b;font-size:12px;line-height:2}.placeholder b{display:block;font-size:32px;color:#aeb4c2}.preview-controls{height:42px;display:flex;align-items:center;justify-content:center;gap:25px;color:#d8dce7}.preview-controls button{background:none;font-size:19px}.timecode{font-variant-numeric:tabular-nums;color:#c5c9d4;font-size:11px;direction:ltr}.timeline-section{background:#0d0f15;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:9px 0 10px}.timeline-head{display:flex;justify-content:space-between;align-items:center;padding:0 13px 8px}.timeline-head strong{font-size:12px}.timeline-head span{font-size:10px;color:var(--muted)}.timeline-scroll{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;direction:ltr;padding:0 12px 4px}.timeline-inner{min-width:100%;width:100%;position:relative;padding-top:17px}.ruler{height:19px;display:flex;justify-content:space-between;color:#818899;font-size:9px;direction:ltr;padding:0 3px}.playhead{position:absolute;z-index:30;top:12px;bottom:4px;left:50%;transform:translateX(-1px);width:2px;background:#fff;pointer-events:none}.playhead:before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:#fff}.timeline-scroll{position:relative;touch-action:pan-y;scrollbar-width:none}.timeline-scroll::-webkit-scrollbar{display:none}.timeline-inner{width:max(100%,var(--timeline-width,100%));min-width:100%;padding-left:50%;padding-right:50%;}.timeline-inner .ruler{justify-content:flex-start;gap:0}.timeline-inner .ruler span{flex:none;width:180px}.timeline-inner .track{width:100%}.timeline-inner .lane{flex:none;width:100%}.track{display:flex;align-items:center;gap:7px;margin:5px 0;direction:rtl}.track-name{width:52px;flex:none;font-size:9px;color:#b6bdcc}.lane{height:42px;border-radius:6px;background:#191d28;position:relative;overflow:hidden;flex:1;direction:ltr;border:1px solid #2b3040}.clip{height:100%;border-radius:5px;display:flex;align-items:center;gap:5px;padding:3px 6px;font-size:9px;white-space:nowrap;overflow:hidden}.video-clip{background:linear-gradient(90deg,#35404e,#283747);border:1px solid #52677a;position:absolute;top:0;bottom:0;width:100%;touch-action:none;cursor:grab;user-select:none}.video-clip.selected{border:2px solid #b8f36b;box-shadow:0 0 0 1px #b8f36b55}.video-clip.dragging{cursor:grabbing;filter:brightness(1.2)}.audio-clip{height:31px;margin:5px 0;background:#16483e;border:1px solid #267f6b;color:#b8ffe9}.audio-clip canvas{height:22px;width:100%;min-width:80px}.empty{height:100%;display:flex;align-items:center;padding:0 10px;color:#626b7b;font-size:9px}.timeline-hint{text-align:center;color:#626a79;font-size:9px;padding-top:5px}.tool-panel{min-height:108px;padding:10px 12px 8px;background:#11131a;border-bottom:1px solid var(--line)}.tool-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.tool-panel-head strong{font-size:12px}.tool-panel-head button{background:#252936;border-radius:6px;padding:4px 9px;font-size:10px}.tool-options{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}.tool-options button{flex:none;min-width:66px;height:56px;border:1px solid #2b303d;background:#191c25;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px}.tool-options button i{font-style:normal;font-size:18px}.tool-options button.active{border-color:var(--accent);background:#20291b;color:var(--accent)}.slider-row{display:flex;align-items:center;gap:10px;font-size:10px;color:#b8becc}.slider-row input{flex:1;accent-color:var(--accent)}.bottom-tools{height:72px;display:flex;align-items:center;justify-content:space-around;background:#090a0f;padding:5px 4px calc(5px + env(safe-area-inset-bottom));flex:none}.bottom-tools button{min-width:0;flex:1;background:none;color:#aeb4c1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:9px}.bottom-tools button b{font-size:20px;font-weight:400}.bottom-tools button.active{color:var(--accent)}.bottom-tools .add{color:var(--accent)}.toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:#252a35;padding:9px 14px;border-radius:8px;font-size:11px;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}.file-input{display:none}
-@media(min-width:700px){body{padding:22px 0}.app{min-height:850px;height:calc(100dvh - 44px);border:1px solid #242834;border-radius:16px;box-shadow:0 20px 80px #0009}.preview{height:36dvh;min-height:300px}.bottom-tools{border-radius:0 0 16px 16px}}
-
-/* CapCut-inspired mobile proportions and control styling */
-.app{width:100%;max-width:520px;min-height:100dvh;height:100dvh;margin:0 auto;border-radius:0;background:#08090d}
-.top{height:48px;padding:0 13px;background:#08090d}
-.back{width:34px;height:34px;border-radius:50%;background:#1a1d25;font-size:22px;display:grid;place-items:center}
-.export{border-radius:7px;padding:8px 17px;font-size:12px;letter-spacing:.1px}
-.preview-area{padding:8px 12px 4px;background:#08090d}
-.preview{height:34dvh;min-height:190px;max-height:340px;aspect-ratio:9/16;width:auto;max-width:100%;margin:0 auto;border:0;border-radius:4px;background:#000;box-shadow:0 0 0 1px #20232d}
-.preview video{width:100%;height:100%;object-fit:contain}
-.preview-controls{height:38px;gap:22px}
-.preview-controls button{width:30px;height:30px;border-radius:50%;background:#1a1d25;font-size:15px;display:grid;place-items:center}
-.timeline-section{padding:8px 0 8px;background:#0b0c11}
-.timeline-head{padding:0 13px 7px}
-.timeline-head strong{font-size:11px}
-.timeline-scroll{padding-left:13px;padding-right:13px}
-.track{gap:6px;margin:4px 0}
-.track-name{width:45px;font-size:9px;color:#9ca3b2}
-.lane{height:39px;border-radius:5px}
-.audio-clip{height:29px}
-.tool-panel{min-height:96px;padding:8px 10px 6px;background:#111319}
-.tool-panel-head{margin-bottom:7px}
-.tool-options{gap:7px}
-.tool-options button{min-width:61px;height:51px;border-radius:8px;background:#1b1e27;font-size:9px}
-.tool-options button i{font-size:17px}
-.bottom-tools{height:76px;padding:6px 3px calc(6px + env(safe-area-inset-bottom));background:#090a0f;border-top:1px solid #20232c;gap:0}
-.bottom-tools button{font-size:9px;gap:5px;color:#aeb4c1}
-.bottom-tools button b{width:30px;height:27px;display:grid;place-items:center;font-size:19px}
-.bottom-tools button.active{color:#f7f8fb}
-.bottom-tools button.active b{color:#b8f36b}
-.bottom-tools .add b{background:#b8f36b;color:#10140b;border-radius:7px;width:31px;height:27px;font-size:22px}
-.toast{bottom:88px}
-@media(min-width:700px){body{padding:0}.app{height:100dvh;min-height:700px;border:0;border-radius:0;box-shadow:none}.preview{height:36dvh;max-height:390px}.bottom-tools{border-radius:0}}
-@media(max-height:700px){.preview{height:29dvh;min-height:150px}.tool-panel{min-height:84px}.bottom-tools{height:66px}}
-
-/* Lock the editor to one phone viewport: no page scrolling */
-html,body{width:100%;height:100%;min-height:0;overflow:hidden}
-body{padding:0;margin:0;overscroll-behavior:none}
-.app{height:100dvh;height:100svh;min-height:0;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column}
-.top{flex:0 0 48px}
-.preview-area{flex:0 1 auto;min-height:0;padding-top:6px;padding-bottom:2px;display:flex;flex-direction:column}
-.preview{height:clamp(135px,31dvh,290px);min-height:0;max-height:31dvh;flex:0 1 auto}
-.preview-controls{flex:0 0 34px;height:34px}
-.timeline-section{flex:1 1 0;min-height:110px;max-height:30dvh;overflow:hidden;display:flex;flex-direction:column}
-.timeline-scroll{min-height:0;flex:1 1 auto}
-.tool-panel{flex:0 0 auto;min-height:76px;max-height:19dvh;overflow-y:auto}
-.bottom-tools{flex:0 0 calc(66px + env(safe-area-inset-bottom));height:calc(66px + env(safe-area-inset-bottom));min-height:0;padding-bottom:env(safe-area-inset-bottom)}
-.toast{bottom:calc(76px + env(safe-area-inset-bottom))}
-@media(max-height:740px){
- .top{flex-basis:44px;height:44px}
- .preview{height:27dvh;max-height:27dvh}
- .preview-controls{flex-basis:30px;height:30px}
- .timeline-section{min-height:100px;max-height:32dvh}
- .tool-panel{max-height:17dvh;min-height:68px;padding-top:6px;padding-bottom:4px}
- .tool-options button{height:44px;min-width:56px}
- .bottom-tools{flex-basis:60px;height:60px}
-}
-@media(max-height:640px){
- .preview{height:23dvh;max-height:23dvh}
- .timeline-section{min-height:88px}
- .timeline-hint{display:none}
- .tool-panel{min-height:60px}
- .tool-panel-head{margin-bottom:4px}
- .bottom-tools{flex-basis:54px;height:54px}
- .bottom-tools button{gap:1px}
- .bottom-tools button b{height:22px}
-}
-
-/* Compact CapCut-like controls for small phone screens */
-.top{height:42px;flex-basis:42px;padding:0 10px}
-.back{width:29px;height:29px;font-size:19px}
-.project{font-size:12px}.project small{font-size:9px}
-.export{padding:6px 12px;font-size:10px;border-radius:6px}
-.preview-controls{gap:15px;height:29px;flex-basis:29px}
-.preview-controls button{width:25px;height:25px;font-size:13px}
-.timecode{font-size:9px}
-.timeline-head{padding:0 10px 5px}
-.timeline-head strong{font-size:10px}.timeline-head span{font-size:9px}
-.track{gap:4px;margin:3px 0}
-.track-name{width:36px;font-size:8px}
-.lane{height:33px;border-radius:4px}
-.audio-clip{height:24px;margin:4px 0}
-.ruler{font-size:8px;height:15px}
-.timeline-hint{font-size:8px;padding-top:3px}
-.tool-panel{padding:6px 8px 4px;min-height:64px}
-.tool-panel-head{margin-bottom:5px}
-.tool-panel-head strong{font-size:10px}
-.tool-panel-head button{font-size:9px;padding:3px 7px}
-.tool-options{gap:5px}
-.tool-options button{min-width:49px;height:40px;border-radius:6px;font-size:8px;gap:2px}
-.tool-options button i{font-size:14px}
-.bottom-tools{height:52px;flex-basis:52px;padding:3px 2px calc(3px + env(safe-area-inset-bottom))}
-.bottom-tools button{font-size:8px;gap:1px}
-.bottom-tools button b{width:24px;height:21px;font-size:16px}
-.bottom-tools .add b{width:25px;height:22px;font-size:18px;border-radius:5px}
-@media(max-height:640px){
- .top{height:38px;flex-basis:38px}
- .preview-controls{height:25px;flex-basis:25px}
- .tool-options button{height:35px;min-width:44px}
- .bottom-tools{height:48px;flex-basis:48px}
-}
-
-/* Rebalance vertical space: larger preview, slimmer bottom navigation */
-.preview-area{padding:5px 8px 2px}
-.preview{height:42dvh;max-height:42dvh;min-height:210px;width:auto;max-width:100%;flex:0 1 auto}
-.preview-controls{height:27px;flex-basis:27px;gap:13px}
-.preview-controls button{width:23px;height:23px;font-size:12px}
-.timeline-section{max-height:27dvh;min-height:94px;padding:6px 0}
-.timeline-head{padding-bottom:4px}
-.track{margin:2px 0}
-.lane{height:29px}
-.audio-clip{height:21px}
-.timeline-hint{padding-top:2px}
-.tool-panel{min-height:56px;padding:4px 7px 3px}
-.tool-panel-head{margin-bottom:3px}
-.tool-panel-head strong{font-size:9px}
-.tool-panel-head button{font-size:8px;padding:2px 6px}
-.tool-options{gap:4px}
-.tool-options button{min-width:43px;height:33px;font-size:7px;border-radius:5px}
-.tool-options button i{font-size:12px}
-.bottom-tools{height:43px;flex-basis:43px;padding:2px 2px calc(2px + env(safe-area-inset-bottom))}
-.bottom-tools button{font-size:7px;gap:0}
-.bottom-tools button b{width:21px;height:18px;font-size:14px}
-.bottom-tools .add b{width:22px;height:19px;font-size:16px}
-@media(max-height:740px){
- .preview{height:39dvh;max-height:39dvh;min-height:185px}
- .timeline-section{max-height:28dvh;min-height:88px}
- .bottom-tools{height:40px;flex-basis:40px}
-}
-@media(max-height:640px){
- .preview{height:35dvh;max-height:35dvh;min-height:155px}
- .timeline-section{min-height:78px}
- .tool-panel{min-height:50px}
- .tool-options button{height:29px;min-width:40px}
- .bottom-tools{height:36px;flex-basis:36px}
- .bottom-tools button b{height:15px}
-}
-
-/* Extra-compact feature buttons: icon-first, minimal footprint */
-.tool-panel{padding:3px 6px 2px;min-height:45px;max-height:14dvh}
-.tool-panel-head{margin-bottom:2px}
-.tool-panel-head strong{font-size:8px}
-.tool-panel-head button{font-size:7px;padding:1px 5px;border-radius:4px}
-.tool-options{gap:3px;padding-bottom:1px}
-.tool-options button{min-width:37px;width:37px;height:27px;padding:2px 1px;border-radius:5px;font-size:6px;gap:0}
-.tool-options button i{font-size:11px;line-height:12px}
-.bottom-tools{height:36px;flex-basis:36px;padding:1px 1px calc(1px + env(safe-area-inset-bottom))}
-.bottom-tools button{font-size:6px;gap:0;line-height:8px}
-.bottom-tools button b{width:18px;height:16px;font-size:12px;line-height:14px}
-.bottom-tools .add b{width:19px;height:17px;font-size:14px;border-radius:4px}
-@media(max-height:640px){
- .tool-panel{min-height:40px;max-height:13dvh;padding-top:2px}
- .tool-options button{height:24px;width:34px;min-width:34px}
- .bottom-tools{height:32px;flex-basis:32px}
- .bottom-tools button b{height:14px}
-}
-/* The playhead stays in the viewport layer, independent from horizontal scrolling. */
-.timeline-viewport{position:relative;display:block;flex:1 1 0;min-height:0;overflow:hidden;width:100%;}
-.timeline-viewport>.timeline-scroll{scroll-behavior:auto;-webkit-overflow-scrolling:auto;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;}
-.timeline-inner,.timeline-scroll{will-change:scroll-position;scroll-behavior:auto;}
- .timeline-scroll{overflow-anchor:none;overflow:hidden!important;scrollbar-width:none;touch-action:none;}  .timeline-inner{will-change:transform;backface-visibility:hidden;transform:translate3d(0,0,0);contain:layout paint;}
-.timeline-viewport>.timeline-scroll{position:absolute;inset:0;width:100%;height:100%;z-index:1;}
-.timeline-viewport>.playhead{position:absolute!important;left:50%!important;right:auto!important;top:12px;bottom:4px;z-index:99;transform:translateX(-1px)!important;width:2px;background:#fff;pointer-events:none;}
-.timeline-viewport>.playhead:before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:#fff;}
-\n/* Fixed white video-import control above the timeline, inspired by CapCut. */\n.timeline-head{min-height:34px;}\n.timeline-head-actions{display:flex;align-items:center;gap:12px;}\n.timeline-add-video{height:29px;min-width:76px;padding:0 10px;border-radius:7px;background:#fff!important;color:#17191f!important;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:11px;font-weight:750;box-shadow:0 1px 5px #0005;}\n.timeline-add-video span{font-size:17px;line-height:1;font-weight:500;}\n.timeline-add-video:active{transform:scale(.97);}\n\n/* Keep the video import button inline beside the video track label. */
-.timeline-head{
-  display:flex!important;
-  flex-direction:row!important;
-  direction:rtl!important;
-  align-items:center!important;
-  justify-content:space-between!important;
-  min-height:38px!important;
-  padding:0 13px 8px!important;
-  gap:10px!important;
-}
-.timeline-head-actions{
-  position:static!important;
-  display:inline-flex!important;
-  flex:0 0 auto!important;
-  flex-direction:row!important;
-  direction:rtl!important;
-  align-items:center!important;
-  justify-content:flex-start!important;
-  gap:7px!important;
-  margin:0!important;
-  order:0!important;
-}
-.timeline-add-video{
-  order:0!important;
-  width:27px!important;
-  min-width:27px!important;
-  height:27px!important;
-  padding:0!important;
-  border-radius:6px!important;
-  background:#fff!important;
-  color:#111!important;
-  display:grid!important;
-  place-items:center!important;
-  margin:0!important;
-  flex:0 0 27px!important;
-}
-.timeline-add-video span{font-size:21px!important;line-height:1!important;font-weight:500!important;}
-.timeline-video-label{font-size:11px!important;color:#fff!important;white-space:nowrap!important;margin:0!important;}
-.timeline-title{margin:0!important;font-size:12px!important;}
-#zoomLabel{margin-inline-start:auto!important;}
-.bottom-tools button.add{display:none!important;}
-.bottom-tools{grid-template-columns:repeat(5,minmax(0,1fr));}
-
-
-
-
-/* Align every track start with the centered playhead; emphasize the source-video lane. */
-.timeline-inner .track{
-  display:block!important;
-  position:relative!important;
-  width:100%!important;
-  padding:0!important;
-  margin:6px 0!important;
-  direction:ltr!important;
-}
-.timeline-inner .track .track-name{
-  position:absolute!important;
-  left:-55px!important;
-  right:auto!important;
-  top:50%!important;
-  transform:translateY(-50%)!important;
-  width:36px!important;
-  text-align:center!important;
-}
-.timeline-inner .track .lane{
-  position:relative!important;
-  display:block!important;
-  left:0!important;
-  right:auto!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin:0!important;
-  direction:ltr!important;
-}
-.timeline-inner .track.video-track .lane{height:42px!important;}
-.timeline-inner .track .lane{width:var(--timeline-content-width,100%)!important;max-width:var(--timeline-content-width,100%)!important;}
-.timeline-inner .track:not(.video-track) .lane{height:36px!important;}
-.timeline-inner .track .video-clip{
-  position:absolute!important;
-  left:0!important;
-  right:auto!important;
-  top:0!important;
-  bottom:0!important;
-  width:100%!important;
-  margin:0!important;
-}
-.timeline-inner .track .audio-clip{
-  position:absolute!important;
-  left:0!important;
-  right:auto!important;
-  top:0!important;
-  bottom:0!important;
-  width:100%!important;
-  height:100%!important;
-  margin:0!important;
-}
-.timeline-inner .track .empty{
-  position:absolute!important;
-  left:0!important;
-  right:auto!important;
-  top:0!important;
-  bottom:0!important;
-}
-
-/* Lift the three timeline tracks slightly so the audio-add lane stays visible. */
-.timeline-inner .track{transform:translateY(-8px)!important;}
-
-
-/* Reduce only the layer and audio tracks; keep the original video track at its current height. */
-.timeline-inner .track:not(.video-track) .lane{height:18px!important;}
-.timeline-inner .track:not(.video-track) .audio-clip{height:14px!important;margin:0!important;}
-
-/* Hide the editing icon strip below the timeline while keeping its controls in the DOM. */
-.tool-panel{display:none!important;}
-
-/* Explicit lane sizing by element IDs: preserve the original video lane. */
-#overlayLane,#audioLane{height:16px!important;min-height:16px!important;max-height:16px!important;}
-#audioLane .audio-clip{height:100%!important;min-height:0!important;max-height:100%!important;}
+:root{color-scheme:dark;--bg:#08090d;--panel:#11131a;--line:#292d38;--muted:#858b9b;--text:#f5f6fa;--accent:#a8f05a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#07080c;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit}
+.app{width:min(100%,520px);min-height:100dvh;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:54px;flex:none;display:grid;grid-template-columns:44px 1fr 74px;align-items:center;padding:0 12px;border-bottom:1px solid var(--line);background:#0d0f15}
+.back{width:36px;height:36px;border:0;background:transparent;font-size:25px;line-height:1;color:#e6e8ef}
+.heading{text-align:center;font-size:14px;font-weight:750;letter-spacing:.1px}
+.heading small{display:block;margin-top:2px;color:var(--muted);font-size:10px;font-weight:450}
+.export{height:32px;border:0;border-radius:7px;background:var(--accent);color:#11150b;font-size:12px;font-weight:800;opacity:.9}
+.workspace{flex:1;min-height:calc(100dvh - 54px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px 30px;background:radial-gradient(ellipse at 50% 42%,#171923 0,#0b0c12 48%,#08090d 78%)}
+.preview-wrap{width:min(100%,360px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.preview-frame{position:relative;width:min(100%,300px);aspect-ratio:9/16;max-height:calc(100dvh - 150px);background:#000;border:1px solid #30333d;border-radius:3px;overflow:hidden;box-shadow:0 18px 55px #0009;display:flex;align-items:center;justify-content:center}
+.preview-frame:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#08090d 0%,#020203 45%,#090a0e 100%)}
+.preview-placeholder{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:9px;color:#737989;text-align:center}
+.preview-icon{width:48px;height:48px;border:1px solid #343844;border-radius:50%;display:grid;place-items:center;color:#aeb3c0;font-size:21px}
+.preview-placeholder strong{font-size:12px;font-weight:650;color:#aeb3c0}
+.preview-placeholder span{font-size:10px;color:#666d7b}
+.center-marker{position:absolute;z-index:2;top:50%;left:50%;height:54px;width:1px;transform:translate(-50%,-50%);background:#fff;box-shadow:0 0 5px #fff8;pointer-events:none}
+.center-marker:before,.center-marker:after{content:"";position:absolute;left:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;background:#111;transform:translateX(-50%)}
+.center-marker:before{top:-4px}.center-marker:after{bottom:-4px}
+.marker-caption{font-size:10px;color:#707687;letter-spacing:.15px}
+@media(max-height:620px){.workspace{padding-top:8px;padding-bottom:12px}.preview-frame{width:min(44vw,230px);max-height:calc(100dvh - 92px)}.preview-wrap{gap:8px}}
+@media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}.preview-frame{width:min(100%,300px)}}
 </style>
 </head>
 <body>
-<div class="app">
-<header class="top"><button class="back" aria-label="رجوع">‹</button><div class="project">مشروع جديد<small>Clipora Studio · UI Lab</small></div><button class="export" id="exportBtn">تصدير</button></header>
-<section class="preview-area"><div class="preview" id="preview"><div class="placeholder" id="placeholder"><b>＋</b>أضف فيديو لبدء المونتاج</div><video id="video" playsinline></video><canvas id="scrubPreview" width="320" height="180" aria-hidden="true"></canvas></div><div class="preview-controls"><button id="undo" title="تراجع">↶</button><button id="play" title="تشغيل">▶</button><button id="redo" title="إعادة">↷</button><span class="timecode" id="timecode">00:00 / 00:00</span></div></section>
-<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track video-track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track"><div class="lane" id="audioLane"><div class="empty" id="audioEmpty">＋ أضف موسيقى أو تعليقاً صوتياً</div><div class="clip audio-clip" id="audioClip" hidden><canvas id="waveform"></canvas></div></div><div class="track-name">صوت</div></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
-<section class="tool-panel" style="display:none!important" hidden><div class="tool-panel-head"><strong id="panelTitle">أدوات التحرير</strong><button id="closePanel">إغلاق</button></div><div class="tool-options" id="toolOptions"><button data-tool="split"><i>✂</i>تقسيم</button><button data-tool="speed"><i>◷</i>السرعة</button><button data-tool="volume"><i>🔊</i>الصوت</button><button data-tool="filter"><i>◐</i>الفلاتر</button><button data-tool="adjust"><i>☼</i>ضبط</button><button data-tool="text"><i>T</i>نص</button></div><div id="toolControl"></div></section>
-<nav class="bottom-tools"><button data-tab="edit" class="active"><b>✂</b>تعديل</button><button data-tab="audio"><b>♫</b>الصوت</button><button data-tab="text"><b>T</b>النص</button><button data-tab="effects"><b>✧</b>التأثيرات</button><button data-tab="overlay"><b>▧</b>تراكب</button><button data-tab="add" class="add"><b>＋</b>إضافة</button></nav>
-<input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*">
-<div class="toast" id="toast"></div>
-</div>
-<script>
-const $=id=>document.getElementById(id), video=$('video');$('addVideoBtn').addEventListener('click',()=> $('videoFile').click());let videoURL='',audioURL='',audioContext=null,clipOffset=0,clipSelected=false,dragState=null,scrubFrame=0,pendingScrubX=null,pendingSeekTime=null,seekInFlight=false;let scrubFrames=[],scrubFrameStep=0,scrubFramesReady=false,scrubBuildId=0;
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),1800)}
-function fmt(t){if(!isFinite(t))return'00:00';return'00:'+String(Math.floor(t)).padStart(2,'0')}
-const PX_PER_SEC=36;let timelineLayoutDuration=-1,timelineLayoutViewport=-1,timelinePosition=0;function setTimelinePosition(value){const d=video.duration||0;timelinePosition=Math.max(0,Math.min(d*PX_PER_SEC,value||0));$('timelineInner').style.transform='translate3d('+(-timelinePosition)+'px,0,0)';}function positionPlayhead(){const marker=$('playhead');if(marker){marker.style.left='50%';marker.style.transform='translateX(-1px)'}}function updateTime(){const d=video.duration||0,t=video.currentTime||0;$('timecode').textContent=fmt(t)+' / '+fmt(d);if(d){const inner=$('timelineInner'),sc=$('timelineScroll'),marker=$('playhead');const viewport=sc.clientWidth;if(d!==timelineLayoutDuration||viewport!==timelineLayoutViewport){const contentWidth=Math.max(1,d*PX_PER_SEC);const total=contentWidth+viewport;inner.style.setProperty('--timeline-width',total+'px');inner.style.setProperty('--timeline-content-width',contentWidth+'px');inner.style.width=total+'px';inner.style.paddingRight=(viewport/2)+'px';timelineLayoutDuration=d;timelineLayoutViewport=viewport;}const scrollRect=sc.getBoundingClientRect(),markerRect=marker.getBoundingClientRect();const scrollPaddingLeft=parseFloat(getComputedStyle(sc).paddingLeft)||0;const exactOrigin=Math.max(0,markerRect.left-scrollRect.left-scrollPaddingLeft);inner.style.paddingLeft=exactOrigin+'px';positionPlayhead();}}
-let lastScrubSeekAt=0,scrubSeekTimer=0;function pumpScrubSeek(force=false){if(pendingSeekTime===null||!video.duration)return;const now=performance.now(),wait=force?0:Math.max(0,28-(now-lastScrubSeekAt));if(wait>0){if(!scrubSeekTimer)scrubSeekTimer=setTimeout(()=>{scrubSeekTimer=0;pumpScrubSeek(true)},wait);return}const target=pendingSeekTime;pendingSeekTime=null;if(Math.abs(video.currentTime-target)<=.012)return;lastScrubSeekAt=now;try{video.currentTime=target;seekInFlight=true}catch(e){seekInFlight=false}}
-function applyScrubFrame(){scrubFrame=0;if(pendingScrubX===null||!video.duration||!dragState)return;const dx=pendingScrubX-dragState.startX;const maxScroll=video.duration*PX_PER_SEC;setTimelinePosition(Math.max(0,Math.min(maxScroll,dragState.startScroll-dx)));pendingSeekTime=Math.max(0,Math.min(video.duration,timelinePosition/PX_PER_SEC));$('timecode').textContent=fmt(pendingSeekTime)+' / '+fmt(video.duration);positionPlayhead();if(showScrubFrame(pendingSeekTime))return; $('scrubPreview').style.display='none';video.style.opacity='1';pumpScrubSeek()}
-function scheduleScrubFrame(){if(!scrubFrame)scrubFrame=requestAnimationFrame(applyScrubFrame)}
-video.addEventListener('seeked',()=>{seekInFlight=false;if(dragState&&dragState.kind==='strip'&&pendingScrubX!==null){const dx=pendingScrubX-dragState.startX;const t=Math.max(0,Math.min(video.duration,(dragState.startScroll-dx)/PX_PER_SEC));pendingSeekTime=t;}if(pendingSeekTime!==null)pumpScrubSeek();if(!dragState||dragState.kind!=='strip'){hideScrubFrame();updateTime()}});
-video.addEventListener('timeupdate',()=>{if(!dragState||dragState.kind!=='strip')updateTime()});
-
-function storeScrubFrame(time,image){
- let lo=0,hi=scrubFrames.length;
- while(lo<hi){const mid=(lo+hi)>>1;if(scrubFrames[mid].time<time)lo=mid+1;else hi=mid;}
- scrubFrames.splice(lo,0,{time,image});
- scrubFramesReady=scrubFrames.length>0;
-}
-async function buildScrubFrames(url,duration){
- const buildId=++scrubBuildId;scrubFrames=[];scrubFramesReady=false;
- const source=document.createElement('video');source.muted=true;source.playsInline=true;source.preload='auto';source.src=url;
- try{
-  await new Promise((resolve,reject)=>{if(source.readyState>=1)return resolve();source.addEventListener('loadedmetadata',resolve,{once:true});source.addEventListener('error',reject,{once:true});});
-  await new Promise((resolve,reject)=>{
-   let done=false,callbackId=0,fallbackRaf=0,lastTime=-1,captures=0;
-   const MAX_FRAMES=1500,MIN_FRAME_GAP=1/90;
-   const useOffscreen=typeof OffscreenCanvas!=='undefined';
-   const vw=source.videoWidth||16,vh=source.videoHeight||9,scale=Math.min(640/Math.max(vw,vh),1),frameWidth=Math.max(1,Math.round(vw*scale)),frameHeight=Math.max(1,Math.round(vh*scale));
-   const canvas=useOffscreen?new OffscreenCanvas(frameWidth,frameHeight):document.createElement('canvas');
-   canvas.width=frameWidth;canvas.height=frameHeight;
-   const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
-   const finish=()=>{if(done)return;done=true;if(callbackId&&source.cancelVideoFrameCallback)source.cancelVideoFrameCallback(callbackId);if(fallbackRaf)cancelAnimationFrame(fallbackRaf);resolve()};
-   const capture=(mediaTime)=>{
-    if(done||buildId!==scrubBuildId||source.readyState<2||captures>=MAX_FRAMES||mediaTime-lastTime<MIN_FRAME_GAP)return;
-    lastTime=mediaTime;
-    try{
-     ctx.drawImage(source,0,0,frameWidth,frameHeight);
-     if(useOffscreen&&typeof canvas.transferToImageBitmap==='function'){
-      const bitmap=canvas.transferToImageBitmap();
-      storeScrubFrame(mediaTime,bitmap);captures++;
-     }else{
-      const snapshot=document.createElement('canvas');snapshot.width=frameWidth;snapshot.height=frameHeight;
-      snapshot.getContext('2d',{alpha:false}).drawImage(canvas,0,0);
-      createImageBitmap(snapshot).then(bitmap=>{
-       if(buildId!==scrubBuildId){bitmap.close();return}
-       storeScrubFrame(mediaTime,bitmap);captures++;
-      }).catch(()=>{});
-     }
-    }catch(e){}
-   };
-   if(source.requestVideoFrameCallback){
-    const onFrame=(now,meta)=>{
-     if(done)return;
-     capture(meta.mediaTime);
-     if(source.ended||meta.mediaTime>=duration-.02){finish();return}
-     callbackId=source.requestVideoFrameCallback(onFrame);
-    };
-    callbackId=source.requestVideoFrameCallback(onFrame);
-   }else{
-    const tick=()=>{
-     if(done)return;
-     capture(source.currentTime||0);
-     if(source.ended||source.currentTime>=duration-.02){finish();return}
-     fallbackRaf=requestAnimationFrame(tick);
-    };
-    fallbackRaf=requestAnimationFrame(tick);
-   }
-   source.addEventListener('ended',finish,{once:true});source.addEventListener('error',reject,{once:true});
-   source.play().catch(reject);
-  });
-  if(buildId===scrubBuildId){scrubFramesReady=scrubFrames.length>0;scrubFrameStep=scrubFrames.length>1?(scrubFrames[scrubFrames.length-1].time-scrubFrames[0].time)/(scrubFrames.length-1):0;if(scrubFramesReady)toast('تم تجهيز معاينة الإطارات بدقة أعلى')}
- }catch(e){scrubFramesReady=false}
- finally{source.pause();source.removeAttribute('src');source.load()}
-}
-function showScrubFrame(time){
- if(!scrubFrames.length)return false;
- let lo=0,hi=scrubFrames.length-1;
- while(lo<hi){const mid=(lo+hi)>>1;if(scrubFrames[mid].time<time)lo=mid+1;else hi=mid}
- const after=scrubFrames[lo],before=scrubFrames[Math.max(0,lo-1)];
- const frame=before&&Math.abs(before.time-time)<=Math.abs(after.time-time)?before:after;
- // Never freeze on an old cached frame when this part of the timeline is not decoded yet.
- if(!frame||!frame.image||Math.abs(frame.time-time)>.075)return false;
- const canvas=$('scrubPreview');
- if(canvas.width!==frame.image.width||canvas.height!==frame.image.height){canvas.width=frame.image.width;canvas.height=frame.image.height;}
- const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0);
- canvas.style.display='block';video.style.opacity='0';
- return true;
-}
-function hideScrubFrame(){const canvas=$('scrubPreview');canvas.style.display='none';video.style.opacity='1';}
-function selectVideoClip(){clipSelected=true;const c=$('videoClip');if(c)c.classList.add('selected');$('panelTitle').textContent='مقطع الفيديو محدد'}
-function seekFromPointer(clientX){if(!video.duration)return;const lane=$('videoLane'),r=lane.getBoundingClientRect();const p=Math.max(0,Math.min(1,(clientX-r.left)/r.width));video.currentTime=p*video.duration;updateTime()}
-$('videoFile').onchange=e=>{const f=e.target.files?.[0];if(!f)return;if(videoURL)URL.revokeObjectURL(videoURL);video.pause();video.removeAttribute('src');video.load();videoURL=URL.createObjectURL(f);video.onloadedmetadata=()=>{const sc=$('timelineScroll'),inner=$('timelineInner');sc.scrollLeft=0;timelinePosition=0;timelineLayoutDuration=-1;timelineLayoutViewport=-1;inner.style.transform='translate3d(0,0,0)';setTimelinePosition(0);updateTime();toast('تمت إضافة الفيديو إلى المسار');scrubFramesReady=false;$('scrubPreview').style.display='none';video.style.opacity='1';buildScrubFrames(videoURL,video.duration)};video.onerror=()=>{toast('تعذر قراءة الفيديو. جرّب ملف MP4 بترميز H.264');console.error('Video load error',video.error?.code, f.type, f.size)};video.onloadeddata=()=>{video.style.opacity='1';$('placeholder').hidden=true};video.preload='auto';video.src=videoURL;video.load();$('placeholder').hidden=true;$('videoEmpty').hidden=true;$('videoLane').innerHTML='<div class="clip video-clip" id="videoClip">▣ '+f.name+'</div>';clipOffset=0;clipSelected=false;$('panelTitle').textContent='الفيديو محدد';};
-$('audioFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(f);$('audioClip').hidden=false;$('audioEmpty').hidden=true;$('audioClip').style.width='100%';$('audioClip').title=f.name;drawWave();toast('تمت إضافة الملف الصوتي')};
-function drawWave(){const c=$('waveform'),ctx=c.getContext('2d'),w=c.clientWidth||280,h=22;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#7ce5c6';for(let x=2;x<w;x+=5){let n=5+Math.abs(Math.sin(x*.17)*8)+Math.abs(Math.sin(x*.047)*5);ctx.fillRect(x,(h-n)/2,2,n)}}
-$('play').onclick=()=>{if(!video.src){$('videoFile').click();return}if(video.paused)video.play();else video.pause()};
-let timelineAnimation=0;function renderTimelineFrame(){timelineAnimation=0;const d=video.duration||0;if(!d)return;if(!dragState||dragState.kind!=='strip'){const sc=$('timelineScroll');const target=Math.max(0,Math.min(d*PX_PER_SEC,(video.currentTime||0)*PX_PER_SEC));if(Math.abs(timelinePosition-target)>.05)setTimelinePosition(target);}$('timecode').textContent=fmt(video.currentTime||0)+' / '+fmt(d);if(!video.paused&&!video.ended)timelineAnimation=requestAnimationFrame(renderTimelineFrame)}
-function startTimelineAnimation(){if(!timelineAnimation)timelineAnimation=requestAnimationFrame(renderTimelineFrame)}
-function stopTimelineAnimation(){if(timelineAnimation){cancelAnimationFrame(timelineAnimation);timelineAnimation=0}const d=video.duration||0;setTimelinePosition(video.ended?d*PX_PER_SEC:(video.currentTime||0)*PX_PER_SEC);updateTime()}
-video.onplay=()=>{$('play').textContent='Ⅱ';startTimelineAnimation()};video.onpause=()=>{$('play').textContent='▶';stopTimelineAnimation()};video.onended=stopTimelineAnimation;
-$('video').onclick=()=>video.paused?video.play():video.pause();
-const timeline=$('timelineScroll');timeline.addEventListener('pointerdown',e=>{if(!video.duration)return;e.preventDefault();video.pause();if(scrubSeekTimer){clearTimeout(scrubSeekTimer);scrubSeekTimer=0}pendingSeekTime=null;dragState={kind:'strip',startX:e.clientX,startScroll:timelinePosition};pendingScrubX=e.clientX;try{timeline.setPointerCapture(e.pointerId)}catch(err){}scheduleScrubFrame()});function captureTimelinePointer(e){if(!dragState||dragState.kind!=='strip')return;e.preventDefault();const samples=e.getCoalescedEvents?e.getCoalescedEvents():null;const last=samples&&samples.length?samples[samples.length-1]:e;pendingScrubX=last.clientX;scheduleScrubFrame()}timeline.addEventListener('pointermove',captureTimelinePointer,{passive:false});if('onpointerrawupdate' in window)timeline.addEventListener('pointerrawupdate',captureTimelinePointer,{passive:false});function endTimelineDrag(e){if(!dragState||dragState.kind!=='strip')return;if(e&&pendingScrubX!==null)pendingScrubX=e.clientX;if(scrubFrame){cancelAnimationFrame(scrubFrame);scrubFrame=0}if(dragState)applyScrubFrame();const finalTime=pendingSeekTime;dragState=null;pendingScrubX=null;if(finalTime!==null&&video.duration){pendingSeekTime=finalTime;if(showScrubFrame(finalTime)){try{video.currentTime=finalTime}catch(err){}}else pumpScrubSeek(true)}else pumpScrubSeek(true)}timeline.addEventListener('pointerup',endTimelineDrag);timeline.addEventListener('pointercancel',endTimelineDrag);timeline.addEventListener('lostpointercapture',()=>{if(dragState){dragState=null;pendingScrubX=null;pendingSeekTime=null}});
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;$('panelTitle').textContent=b.textContent.trim();const c=$('toolControl');c.innerHTML='';if(t==='speed'){c.innerHTML='<div class="slider-row">السرعة <input type="range" min=".25" max="2" step=".25" value="1" id="speedRange"><b id="speedValue">1x</b></div>'; $('speedRange').oninput=e=>{video.playbackRate=+e.target.value;$('speedValue').textContent=e.target.value+'x'}}else if(t==='volume'){c.innerHTML='<div class="slider-row">مستوى الصوت <input type="range" min="0" max="1" step=".05" value="1" id="volumeRange"><b id="volumeValue">100%</b></div>'; $('volumeRange').oninput=e=>{video.volume=+e.target.value;$('volumeValue').textContent=Math.round(e.target.value*100)+'%'}}else if(t==='split'){c.innerHTML='<div class="slider-row">تقسيم عند موضع المؤشر <button id="splitBtn" style="background:#29313b;padding:6px 12px;border-radius:6px">تقسيم المقطع</button></div>'; $('splitBtn').onclick=()=>toast(video.src?'تم تجهيز أمر التقسيم للمرحلة التالية':'أضف فيديو أولاً')}else if(t==='filter'||t==='adjust'){c.innerHTML='<div class="slider-row">شدة التأثير <input type="range" min="0" max="100" value="0" id="effectRange"><b id="effectValue">0</b></div>'; $('effectRange').oninput=e=>{$('effectValue').textContent=e.target.value;video.style.filter=t==='filter'?'saturate('+(1+e.target.value/100)+')':'brightness('+(1+e.target.value/200)+')'}}else if(t==='text'){c.innerHTML='<div class="slider-row"><input id="captionText" placeholder="اكتب النص هنا" style="background:#202430;color:white;border:1px solid #3a4050;border-radius:6px;padding:7px;width:100%"><button id="addCaption" style="background:#29313b;padding:6px 12px;border-radius:6px">إضافة</button></div>'; $('addCaption').onclick=()=>toast($('captionText').value?'تم حفظ النص في النموذج التجريبي':'اكتب نصاً أولاً')}});
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(b.dataset.tab==='add'){$('videoFile').click();return}if(b.dataset.tab==='audio'){$('audioFile').click();return}if(b.dataset.tab==='edit'){$('panelTitle').textContent='أدوات التحرير';return}if(b.dataset.tab==='text'){document.querySelector('[data-tool=text]').click();return}if(b.dataset.tab==='effects'){document.querySelector('[data-tool=filter]').click();return}if(b.dataset.tab==='overlay'){$('imageFile').click();return}toast('قسم '+b.textContent.trim()+' قيد التجهيز')});
-$('closePanel').onclick=()=>{$('toolControl').innerHTML='';document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));$('panelTitle').textContent='أدوات التحرير'};
-$('exportBtn').onclick=()=>toast('هذه نسخة تصميم تجريبية وليست أداة تصدير نهائية');
-$('undo').onclick=()=>toast('لا توجد تعديلات للتراجع عنها');$('redo').onclick=()=>toast('لا توجد تعديلات لإعادتها');
-$('preview').ondblclick=()=>$('videoFile').click();
-$('timelineInner').style.width='100%';window.addEventListener('resize',()=>{positionPlayhead();if(!$('audioClip').hidden)drawWave()});requestAnimationFrame(positionPlayhead);
-</script>
+<main class="app">
+  <header class="topbar">
+    <button class="back" type="button" aria-label="رجوع">‹</button>
+    <div class="heading">Clipora Studio<small>مساحة المعاينة</small></div>
+    <button class="export" type="button" disabled>تصدير</button>
+  </header>
+  <section class="workspace" aria-label="مساحة المعاينة">
+    <div class="preview-wrap">
+      <div class="preview-frame" aria-label="شاشة معاينة الفيديو">
+        <div class="preview-placeholder">
+          <div class="preview-icon" aria-hidden="true">▶</div>
+          <strong>شاشة المعاينة</strong>
+          <span>ستظهر اللقطة هنا</span>
+        </div>
+        <div class="center-marker" aria-hidden="true"></div>
+      </div>
+      <div class="marker-caption">المؤشر ثابت في المنتصف</div>
+    </div>
+  </section>
+</main>
 </body>
 </html>
