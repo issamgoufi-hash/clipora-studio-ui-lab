@@ -400,7 +400,7 @@ input[type=file]{display:none}
       if (!dragState || pendingScrubX === null || !currentVideo?.duration) return;
       const delta = pendingScrubX - dragState.startX;
       const maxScroll = clipEndScroll();
-      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll - delta));
+      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll + delta));
       track.scrollLeft = nextScroll;
       const progress = maxScroll > 0 ? nextScroll / maxScroll : 0;
       desiredSeekTime = progress * currentVideo.duration;
@@ -416,7 +416,6 @@ input[type=file]{display:none}
     scheduleScrubUpdate();
   }
   track.addEventListener('pointermove', captureScrubPointer, { passive: false });
-  if ('onpointerrawupdate' in window) track.addEventListener('pointerrawupdate', captureScrubPointer, { passive: false });
   function stopDrag(event) {
     if (!dragging) return;
     if (event && Number.isFinite(event.clientX)) pendingScrubX = event.clientX;
@@ -424,7 +423,7 @@ input[type=file]{display:none}
     if (dragState && pendingScrubX !== null && currentVideo?.duration) {
       const delta = pendingScrubX - dragState.startX;
       const maxScroll = clipEndScroll();
-      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll - delta));
+      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll + delta));
       track.scrollLeft = nextScroll;
       desiredSeekTime = (maxScroll > 0 ? nextScroll / maxScroll : 0) * currentVideo.duration;
     }
