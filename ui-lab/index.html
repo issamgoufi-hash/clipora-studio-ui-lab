@@ -216,26 +216,70 @@ body{padding:0;margin:0;overscroll-behavior:none}
 
 
 
-/* Restore the timeline layout that aligned the first clip with the fixed playhead. */
-.timeline-inner{direction:ltr!important;}
-.timeline-inner .track{direction:ltr!important;}
-.timeline-inner .track .lane{direction:ltr!important;}
-.timeline-inner .track .video-clip{left:0!important;right:auto!important;}
-.timeline-inner .track .audio-clip{margin-left:0!important;margin-right:0!important;}
-.timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
-.timeline-inner .track-name{position:absolute!important;left:-55px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:36px!important;text-align:center!important;}
-.timeline-inner .track .lane{position:relative!important;display:block!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;margin:0!important;direction:ltr!important;}
-.timeline-inner .track .video-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;margin:0!important;}
-.timeline-inner .track .audio-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;}
-.timeline-inner .track .empty{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;}
-.timeline-viewport>.timeline-scroll{padding-left:0!important;padding-right:0!important;}
+
+/* Align every track start with the centered playhead; emphasize the source-video lane. */
+.timeline-inner .track{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  padding:0!important;
+  margin:6px 0!important;
+  direction:ltr!important;
+}
+.timeline-inner .track .track-name{
+  position:absolute!important;
+  left:-55px!important;
+  right:auto!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:36px!important;
+  text-align:center!important;
+}
+.timeline-inner .track .lane{
+  position:relative!important;
+  display:block!important;
+  left:0!important;
+  right:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  direction:ltr!important;
+}
+.timeline-inner .track.video-track .lane{height:48px!important;}
+.timeline-inner .track:not(.video-track) .lane{height:36px!important;}
+.timeline-inner .track .video-clip{
+  position:absolute!important;
+  left:0!important;
+  right:auto!important;
+  top:0!important;
+  bottom:0!important;
+  width:100%!important;
+  margin:0!important;
+}
+.timeline-inner .track .audio-clip{
+  position:absolute!important;
+  left:0!important;
+  right:auto!important;
+  top:0!important;
+  bottom:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+}
+.timeline-inner .track .empty{
+  position:absolute!important;
+  left:0!important;
+  right:auto!important;
+  top:0!important;
+  bottom:0!important;
+}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><button class="back" aria-label="رجوع">‹</button><div class="project">مشروع جديد<small>Clipora Studio · UI Lab</small></div><button class="export" id="exportBtn">تصدير</button></header>
 <section class="preview-area"><div class="preview" id="preview"><div class="placeholder" id="placeholder"><b>＋</b>أضف فيديو لبدء المونتاج</div><video id="video" playsinline></video><canvas id="scrubPreview" width="320" height="180" aria-hidden="true"></canvas></div><div class="preview-controls"><button id="undo" title="تراجع">↶</button><button id="play" title="تشغيل">▶</button><button id="redo" title="إعادة">↷</button><span class="timecode" id="timecode">00:00 / 00:00</span></div></section>
-<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track"><div class="lane" id="audioLane"><div class="empty" id="audioEmpty">＋ أضف موسيقى أو تعليقاً صوتياً</div><div class="clip audio-clip" id="audioClip" hidden><canvas id="waveform"></canvas></div></div><div class="track-name">صوت</div></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
+<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track video-track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track"><div class="lane" id="audioLane"><div class="empty" id="audioEmpty">＋ أضف موسيقى أو تعليقاً صوتياً</div><div class="clip audio-clip" id="audioClip" hidden><canvas id="waveform"></canvas></div></div><div class="track-name">صوت</div></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
 <section class="tool-panel"><div class="tool-panel-head"><strong id="panelTitle">أدوات التحرير</strong><button id="closePanel">إغلاق</button></div><div class="tool-options" id="toolOptions"><button data-tool="split"><i>✂</i>تقسيم</button><button data-tool="speed"><i>◷</i>السرعة</button><button data-tool="volume"><i>🔊</i>الصوت</button><button data-tool="filter"><i>◐</i>الفلاتر</button><button data-tool="adjust"><i>☼</i>ضبط</button><button data-tool="text"><i>T</i>نص</button></div><div id="toolControl"></div></section>
 <nav class="bottom-tools"><button data-tab="edit" class="active"><b>✂</b>تعديل</button><button data-tab="audio"><b>♫</b>الصوت</button><button data-tab="text"><b>T</b>النص</button><button data-tab="effects"><b>✧</b>التأثيرات</button><button data-tab="overlay"><b>▧</b>تراكب</button><button data-tab="add" class="add"><b>＋</b>إضافة</button></nav>
 <input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*">
