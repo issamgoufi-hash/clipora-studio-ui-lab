@@ -441,6 +441,7 @@ function clearAudioTrack(){
  $('audioClip').removeAttribute('title');
  $('audioLane').closest('.audio-track').classList.add('is-empty');
  $('audioTrack').hidden=true;
+ $('audioTrack').style.display='none';
  video.muted=false;
 }
 function setAudioTrack(blob,name,kind){
@@ -451,6 +452,7 @@ function setAudioTrack(blob,name,kind){
  $('audioClip').hidden=false;$('audioEmpty').hidden=true;
  $('audioLane').closest('.audio-track').classList.remove('is-empty');
  $('audioTrack').hidden=false;
+ $('audioTrack').style.display='flex';
  $('audioClip').style.width='100%';$('audioClip').title=name;
  $('audioClipName').textContent=name;
  $('audioClipName').title=name;
@@ -459,6 +461,8 @@ function setAudioTrack(blob,name,kind){
  toast(kind==='extracted'?'تم استخراج الصوت وإضافته إلى المسار':'تمت إضافة الملف الصوتي إلى المسار');
 }
 const audioToolsPanel=$('audioToolsPanel'),editToolsPanel=$('editToolsPanel'),audioToolDetail=$('audioToolDetail');
+// Keep the independent audio lane fully collapsed until an audio asset is explicitly added.
+$('audioTrack').hidden=true;$('audioTrack').style.display='none';
 $('audioImportBtn').onclick=()=>{audioToolsPanel.hidden=!audioToolsPanel.hidden;editToolsPanel.hidden=!audioToolsPanel.hidden;if(!audioToolsPanel.hidden){audioToolDetail.hidden=true;audioToolDetail.innerHTML='';}};
 $('closeAudioTools').onclick=()=>{audioToolsPanel.hidden=true;editToolsPanel.hidden=false;};
 document.querySelectorAll('[data-audio-tool]').forEach(button=>button.addEventListener('click',()=>{
