@@ -439,10 +439,10 @@ function updateTimelineGeometry(){
  const inner=$('timelineInner'),sc=$('timelineScroll'),viewport=sc.clientWidth||300,totalPx=Math.max(1,projectDuration*PX_PER_SEC),content=totalPx+viewport;
  inner.style.width=content+'px';inner.style.minWidth=content+'px';inner.style.setProperty('--timeline-width',content+'px');
  inner.style.paddingLeft=(viewport/2)+'px';inner.style.paddingRight=(viewport/2)+'px';
- inner.style.transform='translate3d('+(-timelinePosition)+'px,0,0)';
+ inner.style.transform='none';sc.scrollLeft=timelinePosition;
  timelineLayoutDuration=projectDuration;timelineLayoutViewport=viewport;
 }
-function setTimelinePosition(value){timelinePosition=Math.max(0,Math.min(projectDuration*PX_PER_SEC,value||0));$('timelineInner').style.transform='translate3d('+(-timelinePosition)+'px,0,0)'}
+function setTimelinePosition(value){timelinePosition=Math.max(0,Math.min(projectDuration*PX_PER_SEC,value||0));$('timelineInner').style.transform='none';$('timelineScroll').scrollLeft=timelinePosition}
 function updateTime(){
  const t=Math.max(0,Math.min(projectDuration,timelinePosition/PX_PER_SEC));
  $('timecode').textContent=formatClock(t)+' / '+formatClock(projectDuration);
@@ -514,11 +514,13 @@ function setActiveClip(index,localTime,autoplay=false){
  renderClipLane();
 }
 function showProjectTime(t,force=false){
- const found=clipAtTime(Math.max(0,Math.min(projectDuration,t)));
+ t=Math.max(0,Math.min(projectDuration,t));
+ const found=clipAtTime(t);
  if(!found){if(!projectClips.length){video.pause();clipImage.style.display='none';video.style.display='block';$('placeholder').hidden=false}return}
  const {index,clip,local}=found;
  const sourceTime=clip.start+local;
  if(force||index!==activeClipIndex|| (clip.type==='video'&&Math.abs(video.currentTime-sourceTime)>.12))setActiveClip(index,sourceTime,false);
+ if(clip.type==='video'){video.style.display='block';clipImage.style.display='none';$('scrubPreview').style.display='none';video.style.opacity='1';}
  timelinePosition=t*PX_PER_SEC;setTimelinePosition(timelinePosition);updateTime();
 }
 function currentProjectTime(){return Math.max(0,Math.min(projectDuration,timelinePosition/PX_PER_SEC))}
