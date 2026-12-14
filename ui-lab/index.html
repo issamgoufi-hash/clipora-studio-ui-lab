@@ -213,16 +213,47 @@ body{padding:0;margin:0;overscroll-behavior:none}
 #zoomLabel{margin-inline-start:auto!important;}
 .bottom-tools button.add{display:none!important;}
 .bottom-tools{grid-template-columns:repeat(5,minmax(0,1fr));}
+
+/* Timeline origin: video and audio clips extend rightward from the fixed white playhead. */
+.timeline-inner{direction:ltr!important;}
+.timeline-inner .track{direction:ltr!important;}
+.timeline-inner .track .lane{direction:ltr!important;}
+.timeline-inner .track .video-clip{left:0!important;right:auto!important;}
+.timeline-inner .track .audio-clip{margin-left:0!important;margin-right:0!important;}
+
+
+/* CapCut-style track geometry: every clip starts exactly at the fixed playhead and grows to the right. */
+.timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
+.timeline-inner .track-name{position:absolute!important;left:-55px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:36px!important;text-align:center!important;}
+.timeline-inner .track .lane{position:relative!important;display:block!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;margin:0!important;direction:ltr!important;}
+.timeline-inner .track .video-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;margin:0!important;}
+.timeline-inner .track .audio-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;}
+.timeline-inner .track .empty{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;}
+
+
+/* Remove the inner horizontal gutter so clip origin meets the fixed playhead exactly. */
+.timeline-viewport>.timeline-scroll{padding-left:0!important;padding-right:0!important;}
+
+/* Audio import menu: upload an audio file or extract audio from a video. */
+.audio-empty{gap:8px;justify-content:flex-start}
+.audio-import-trigger{width:27px;height:27px;flex:none;border:1px solid #566345!important;border-radius:7px;background:#b8f36b!important;color:#10140b!important;font-size:19px;line-height:1;font-weight:800}
+.audio-clip{gap:7px}
+.audio-clip span{max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;color:#d6fff1}
+.audio-clip canvas{flex:1;min-width:40px}
+.audio-import-menu{position:fixed;z-index:1000;left:50%;bottom:calc(52px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(280px,calc(100vw - 32px));padding:7px;gap:6px;flex-direction:column;background:#202530;border:1px solid #3a4251;border-radius:12px;box-shadow:0 12px 40px #000b}
+.audio-import-menu:not([hidden]){display:flex}
+.audio-import-menu button{width:100%;padding:12px 10px;text-align:right;background:#2a303c;border-radius:8px;font-size:12px}
+.audio-import-menu button:active{background:#394252}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top"><button class="back" aria-label="رجوع">‹</button><div class="project">مشروع جديد<small>Clipora Studio · UI Lab</small></div><button class="export" id="exportBtn">تصدير</button></header>
 <section class="preview-area"><div class="preview" id="preview"><div class="placeholder" id="placeholder"><b>＋</b>أضف فيديو لبدء المونتاج</div><video id="video" playsinline></video><canvas id="scrubPreview" width="320" height="180" aria-hidden="true"></canvas></div><div class="preview-controls"><button id="undo" title="تراجع">↶</button><button id="play" title="تشغيل">▶</button><button id="redo" title="إعادة">↷</button><span class="timecode" id="timecode">00:00 / 00:00</span></div></section>
-<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track"><div class="lane" id="audioLane"><div class="empty" id="audioEmpty">＋ أضف موسيقى أو تعليقاً صوتياً</div><div class="clip audio-clip" id="audioClip" hidden><canvas id="waveform"></canvas></div></div><div class="track-name">صوت</div></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
+<section class="timeline-section"><div class="timeline-head"><div class="timeline-head-actions"><button type="button" class="timeline-add-video" id="addVideoBtn" aria-label="رفع فيديو"><span>＋</span></button><strong class="timeline-video-label">فيديو</strong></div><strong class="timeline-title">الخط الزمني</strong><span id="zoomLabel">100%</span></div><div class="timeline-viewport"><div class="timeline-scroll" id="timelineScroll"><div class="timeline-inner" id="timelineInner"><div class="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span></div><div class="track"><div class="lane" id="videoLane"><div class="empty" id="videoEmpty">＋ اضغط إضافة فيديو</div></div><div class="track-name">فيديو</div></div><div class="track"><div class="lane" id="overlayLane"><div class="empty">＋ إضافة طبقة</div></div><div class="track-name">طبقة</div></div><div class="track"><div class="lane" id="audioLane"><div class="empty audio-empty" id="audioEmpty"><span>أضف موسيقى أو تعليقاً صوتياً</span><button type="button" class="audio-import-trigger" id="audioImportBtn" aria-label="رفع ملف صوتي أو فيديو">⇧</button></div><div class="clip audio-clip" id="audioClip" hidden><span id="audioClipName"></span><canvas id="waveform"></canvas></div></div><div class="track-name">صوت</div></div></div></div><div class="playhead" id="playhead"></div></div><div class="timeline-hint">اسحب على المسطرة لتحريك مؤشر التشغيل</div></section>
 <section class="tool-panel"><div class="tool-panel-head"><strong id="panelTitle">أدوات التحرير</strong><button id="closePanel">إغلاق</button></div><div class="tool-options" id="toolOptions"><button data-tool="split"><i>✂</i>تقسيم</button><button data-tool="speed"><i>◷</i>السرعة</button><button data-tool="volume"><i>🔊</i>الصوت</button><button data-tool="filter"><i>◐</i>الفلاتر</button><button data-tool="adjust"><i>☼</i>ضبط</button><button data-tool="text"><i>T</i>نص</button></div><div id="toolControl"></div></section>
 <nav class="bottom-tools"><button data-tab="edit" class="active"><b>✂</b>تعديل</button><button data-tab="audio"><b>♫</b>الصوت</button><button data-tab="text"><b>T</b>النص</button><button data-tab="effects"><b>✧</b>التأثيرات</button><button data-tab="overlay"><b>▧</b>تراكب</button><button data-tab="add" class="add"><b>＋</b>إضافة</button></nav>
-<input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*">
+<input class="file-input" id="videoFile" type="file" accept="video/*"><input class="file-input" id="audioFile" type="file" accept="audio/*"><input class="file-input" id="imageFile" type="file" accept="image/*"><input class="file-input" id="audioFromVideoFile" type="file" accept="video/*"><audio id="audioPlayback" preload="metadata" hidden></audio><div class="audio-import-menu" id="audioImportMenu" hidden><button type="button" id="chooseAudioFile">رفع ملف صوتي</button><button type="button" id="chooseVideoForAudio">رفع فيديو واستخراج الصوت</button></div>
 <div class="toast" id="toast"></div>
 </div>
 <script>
@@ -315,13 +346,84 @@ function hideScrubFrame(){const canvas=$('scrubPreview');canvas.style.display='n
 function selectVideoClip(){clipSelected=true;const c=$('videoClip');if(c)c.classList.add('selected');$('panelTitle').textContent='مقطع الفيديو محدد'}
 function seekFromPointer(clientX){if(!video.duration)return;const lane=$('videoLane'),r=lane.getBoundingClientRect();const p=Math.max(0,Math.min(1,(clientX-r.left)/r.width));video.currentTime=p*video.duration;updateTime()}
 $('videoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(videoURL)URL.revokeObjectURL(videoURL);videoURL=URL.createObjectURL(f);video.src=videoURL;$('placeholder').hidden=true;$('videoEmpty').hidden=true;$('videoLane').innerHTML='<div class="clip video-clip" id="videoClip">▣ '+f.name+'</div>';clipOffset=0;clipSelected=false;$('panelTitle').textContent='الفيديو محدد';video.onloadedmetadata=()=>{const sc=$('timelineScroll'),inner=$('timelineInner');sc.scrollLeft=0;timelinePosition=0;timelineLayoutDuration=-1;timelineLayoutViewport=-1;inner.style.transform='translate3d(0,0,0)';setTimelinePosition(0);updateTime();toast('تمت إضافة الفيديو إلى المسار');scrubFramesReady=false;$('scrubPreview').style.display='none';video.style.opacity='1';buildScrubFrames(videoURL,video.duration)};};
-$('audioFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(f);$('audioClip').hidden=false;$('audioEmpty').hidden=true;$('audioClip').style.width='100%';$('audioClip').title=f.name;drawWave();toast('تمت إضافة الملف الصوتي')};
+
+function setAudioTrack(blob,name,kind){
+ if(audioURL)URL.revokeObjectURL(audioURL);
+ audioURL=URL.createObjectURL(blob);
+ const player=$('audioPlayback');
+ player.src=audioURL;player.load();
+ $('audioClip').hidden=false;$('audioEmpty').hidden=true;
+ $('audioClip').style.width='100%';$('audioClip').title=name;
+ $('audioClipName').textContent=name;
+ $('audioClipName').title=name;
+ video.muted=true;
+ drawWave();
+ toast(kind==='extracted'?'تم استخراج الصوت وإضافته إلى المسار':'تمت إضافة الملف الصوتي إلى المسار');
+}
+$('audioImportBtn').onclick=()=>{$('audioImportMenu').hidden=false};
+$('chooseAudioFile').onclick=()=>{$('audioImportMenu').hidden=true;$('audioFile').click()};
+$('chooseVideoForAudio').onclick=()=>{$('audioImportMenu').hidden=true;$('audioFromVideoFile').click()};
+document.addEventListener('pointerdown',e=>{const menu=$('audioImportMenu');if(!menu.hidden&&!menu.contains(e.target)&&e.target!==$('audioImportBtn'))menu.hidden=true});
+$('audioFile').onchange=e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ setAudioTrack(f,f.name,'file');e.target.value='';
+};
+$('audioFromVideoFile').onchange=async e=>{
+ const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ if(!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext)){
+  toast('هذا المتصفح لا يدعم استخراج الصوت مباشرة');return;
+ }
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ const sourceURL=URL.createObjectURL(f);
+ const extractor=document.createElement('video');
+ extractor.preload='auto';extractor.playsInline=true;extractor.src=sourceURL;
+ let context=null,recorder=null,sourceNode=null;
+ const chunks=[];
+ toast('جارٍ استخراج الصوت من الفيديو...');
+ try{
+  await new Promise((resolve,reject)=>{
+   if(extractor.readyState>=1&&extractor.duration)resolve();
+   else{
+    extractor.addEventListener('loadedmetadata',resolve,{once:true});
+    extractor.addEventListener('error',()=>reject(new Error('تعذر قراءة الفيديو')), {once:true});
+   }
+  });
+  if(!isFinite(extractor.duration)||extractor.duration<=0)throw new Error('مدة الفيديو غير صالحة');
+  context=new AudioCtx();
+  const destination=context.createMediaStreamDestination();
+  sourceNode=context.createMediaElementSource(extractor);
+  sourceNode.connect(destination);
+  const mimeType=['audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+  recorder=new MediaRecorder(destination.stream,mimeType?{mimeType}:undefined);
+  recorder.addEventListener('dataavailable',event=>{if(event.data&&event.data.size)chunks.push(event.data)});
+  const stopped=new Promise((resolve,reject)=>{
+   recorder.addEventListener('stop',resolve,{once:true});
+   recorder.addEventListener('error',()=>reject(new Error('تعذر تسجيل الصوت المستخرج')),{once:true});
+   extractor.addEventListener('ended',()=>{if(recorder.state==='recording')recorder.stop()},{once:true});
+  });
+  recorder.start(250);
+  await context.resume();
+  await extractor.play();
+  await stopped;
+  if(!chunks.length)throw new Error('لم يتم العثور على صوت قابل للاستخراج');
+  const audioBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+  setAudioTrack(audioBlob,f.name.replace(/\.[^.]+$/,'')+'.webm','extracted');
+ }catch(error){
+  toast(error&&error.message?error.message:'فشل استخراج الصوت من الفيديو');
+ }finally{
+  try{extractor.pause();extractor.removeAttribute('src');extractor.load()}catch(_){}
+  try{if(sourceNode)sourceNode.disconnect()}catch(_){}
+  try{if(context)await context.close()}catch(_){}
+  URL.revokeObjectURL(sourceURL);
+ }
+};
+
 function drawWave(){const c=$('waveform'),ctx=c.getContext('2d'),w=c.clientWidth||280,h=22;c.width=w*devicePixelRatio;c.height=h*devicePixelRatio;ctx.scale(devicePixelRatio,devicePixelRatio);ctx.fillStyle='#7ce5c6';for(let x=2;x<w;x+=5){let n=5+Math.abs(Math.sin(x*.17)*8)+Math.abs(Math.sin(x*.047)*5);ctx.fillRect(x,(h-n)/2,2,n)}}
 $('play').onclick=()=>{if(!video.src){$('videoFile').click();return}if(video.paused)video.play();else video.pause()};
 let timelineAnimation=0;function renderTimelineFrame(){timelineAnimation=0;const d=video.duration||0;if(!d)return;if(!dragState||dragState.kind!=='strip'){const sc=$('timelineScroll');const target=Math.max(0,Math.min(d*PX_PER_SEC,(video.currentTime||0)*PX_PER_SEC));if(Math.abs(timelinePosition-target)>.05)setTimelinePosition(target);}$('timecode').textContent=fmt(video.currentTime||0)+' / '+fmt(d);if(!video.paused&&!video.ended)timelineAnimation=requestAnimationFrame(renderTimelineFrame)}
 function startTimelineAnimation(){if(!timelineAnimation)timelineAnimation=requestAnimationFrame(renderTimelineFrame)}
 function stopTimelineAnimation(){if(timelineAnimation){cancelAnimationFrame(timelineAnimation);timelineAnimation=0}updateTime()}
-video.onplay=()=>{$('play').textContent='Ⅱ';startTimelineAnimation()};video.onpause=()=>{$('play').textContent='▶';stopTimelineAnimation()};video.onended=stopTimelineAnimation;
+video.onplay=()=>{$('play').textContent='Ⅱ';if(audioURL){const a=$('audioPlayback');try{a.currentTime=video.currentTime;a.play().catch(()=>{})}catch(_){}}startTimelineAnimation()};video.onpause=()=>{$('play').textContent='▶';$('audioPlayback').pause();stopTimelineAnimation()};video.onended=()=>{$('audioPlayback').pause();stopTimelineAnimation()};video.addEventListener('seeked',()=>{if(audioURL){const a=$('audioPlayback');if(Math.abs((a.currentTime||0)-(video.currentTime||0))>.2){try{a.currentTime=video.currentTime}catch(_){}}}});
 $('video').onclick=()=>video.paused?video.play():video.pause();
 const timeline=$('timelineScroll');timeline.addEventListener('pointerdown',e=>{if(!video.duration)return;e.preventDefault();video.pause();if(scrubSeekTimer){clearTimeout(scrubSeekTimer);scrubSeekTimer=0}pendingSeekTime=null;dragState={kind:'strip',startX:e.clientX,startScroll:timelinePosition};pendingScrubX=e.clientX;try{timeline.setPointerCapture(e.pointerId)}catch(err){}scheduleScrubFrame()});function captureTimelinePointer(e){if(!dragState||dragState.kind!=='strip')return;e.preventDefault();const samples=e.getCoalescedEvents?e.getCoalescedEvents():null;const last=samples&&samples.length?samples[samples.length-1]:e;pendingScrubX=last.clientX;scheduleScrubFrame()}timeline.addEventListener('pointermove',captureTimelinePointer,{passive:false});if('onpointerrawupdate' in window)timeline.addEventListener('pointerrawupdate',captureTimelinePointer,{passive:false});function endTimelineDrag(e){if(!dragState||dragState.kind!=='strip')return;if(e&&pendingScrubX!==null)pendingScrubX=e.clientX;if(scrubFrame){cancelAnimationFrame(scrubFrame);scrubFrame=0}if(dragState)applyScrubFrame();const finalTime=pendingSeekTime;dragState=null;pendingScrubX=null;if(finalTime!==null&&video.duration){pendingSeekTime=finalTime;if(showScrubFrame(finalTime)){try{video.currentTime=finalTime}catch(err){}}else pumpScrubSeek(true)}else pumpScrubSeek(true)}timeline.addEventListener('pointerup',endTimelineDrag);timeline.addEventListener('pointercancel',endTimelineDrag);timeline.addEventListener('lostpointercapture',()=>{if(dragState){dragState=null;pendingScrubX=null;pendingSeekTime=null}});
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tool]').forEach(x=>x.classList.remove('active'));b.classList.add('active');const t=b.dataset.tool;$('panelTitle').textContent=b.textContent.trim();const c=$('toolControl');c.innerHTML='';if(t==='speed'){c.innerHTML='<div class="slider-row">السرعة <input type="range" min=".25" max="2" step=".25" value="1" id="speedRange"><b id="speedValue">1x</b></div>'; $('speedRange').oninput=e=>{video.playbackRate=+e.target.value;$('speedValue').textContent=e.target.value+'x'}}else if(t==='volume'){c.innerHTML='<div class="slider-row">مستوى الصوت <input type="range" min="0" max="1" step=".05" value="1" id="volumeRange"><b id="volumeValue">100%</b></div>'; $('volumeRange').oninput=e=>{video.volume=+e.target.value;$('volumeValue').textContent=Math.round(e.target.value*100)+'%'}}else if(t==='split'){c.innerHTML='<div class="slider-row">تقسيم عند موضع المؤشر <button id="splitBtn" style="background:#29313b;padding:6px 12px;border-radius:6px">تقسيم المقطع</button></div>'; $('splitBtn').onclick=()=>toast(video.src?'تم تجهيز أمر التقسيم للمرحلة التالية':'أضف فيديو أولاً')}else if(t==='filter'||t==='adjust'){c.innerHTML='<div class="slider-row">شدة التأثير <input type="range" min="0" max="100" value="0" id="effectRange"><b id="effectValue">0</b></div>'; $('effectRange').oninput=e=>{$('effectValue').textContent=e.target.value;video.style.filter=t==='filter'?'saturate('+(1+e.target.value/100)+')':'brightness('+(1+e.target.value/200)+')'}}else if(t==='text'){c.innerHTML='<div class="slider-row"><input id="captionText" placeholder="اكتب النص هنا" style="background:#202430;color:white;border:1px solid #3a4050;border-radius:6px;padding:7px;width:100%"><button id="addCaption" style="background:#29313b;padding:6px 12px;border-radius:6px">إضافة</button></div>'; $('addCaption').onclick=()=>toast($('captionText').value?'تم حفظ النص في النموذج التجريبي':'اكتب نصاً أولاً')}});
@@ -333,24 +435,3 @@ $('preview').ondblclick=()=>$('videoFile').click();
 $('timelineInner').style.width='100%';window.addEventListener('resize',()=>{positionPlayhead();if(!$('audioClip').hidden)drawWave()});requestAnimationFrame(positionPlayhead);
 </script>
 </body></html>
-
-
-/* Timeline origin: video and audio clips extend rightward from the fixed white playhead. */
-.timeline-inner{direction:ltr!important;}
-.timeline-inner .track{direction:ltr!important;}
-.timeline-inner .track .lane{direction:ltr!important;}
-.timeline-inner .track .video-clip{left:0!important;right:auto!important;}
-.timeline-inner .track .audio-clip{margin-left:0!important;margin-right:0!important;}
-
-
-/* CapCut-style track geometry: every clip starts exactly at the fixed playhead and grows to the right. */
-.timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
-.timeline-inner .track-name{position:absolute!important;left:-55px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:36px!important;text-align:center!important;}
-.timeline-inner .track .lane{position:relative!important;display:block!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;margin:0!important;direction:ltr!important;}
-.timeline-inner .track .video-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;margin:0!important;}
-.timeline-inner .track .audio-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;height:100%!important;margin:0!important;}
-.timeline-inner .track .empty{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;}
-
-
-/* Remove the inner horizontal gutter so clip origin meets the fixed playhead exactly. */
-.timeline-viewport>.timeline-scroll{padding-left:0!important;padding-right:0!important;}
