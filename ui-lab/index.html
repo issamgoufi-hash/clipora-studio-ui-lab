@@ -506,10 +506,17 @@ function setActiveClip(index,localTime,autoplay=false){
   hideScrubFrame();
  }else{
   clipImage.style.display='none';video.style.display='block';
-  if(video.src!==c.url){video.src=c.url;video.load()}
-  const seek=()=>{try{video.currentTime=Math.max(c.start,Math.min(c.end-.001,localTime||c.start))}catch(e){}if(autoplay)video.play().catch(()=>{})};
+  const sourceChanged=video.src!==c.url;
+  if(sourceChanged){video.src=c.url;video.load()}
+  const seek=()=>{try{video.currentTime=Math.max(c.start,Math.min(c.end-.001,localTime??c.start))}catch(e){}};
   if(video.readyState>=1)seek();else video.addEventListener('loadedmetadata',seek,{once:true});
   videoURL=c.url;
+  if(autoplay){
+   const playRequest=video.play();
+   if(playRequest&&typeof playRequest.catch==='function')playRequest.catch(()=>{
+    if(projectPlaying){stopProjectPlayback();toast('تعذر تشغيل الفيديو. اضغط تشغيل مرة أخرى بعد تحميله.')}
+   });
+  }
  }
  renderClipLane();
 }
