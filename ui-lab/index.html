@@ -12,9 +12,10 @@ html,body{margin:0;width:100%;height:100%;min-height:0;overflow:hidden;backgroun
 body{height:100dvh;min-height:0;overflow:hidden;padding:0}
 button{font:inherit;color:inherit}
 input[type=file]{display:none}
-.editor-controls{width:min(100%,360px);margin-top:clamp(6px,1.5vh,14px);display:flex;flex-direction:column;gap:12px}
-.add-video{height:42px;border:1px solid #b6f36a;border-radius:9px;background:#a8f05a;color:#11150b;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.add-video:active{transform:scale(.985)}
+.editor-controls{width:min(100%,360px);margin-top:clamp(6px,1.5vh,14px);display:flex;flex-direction:column;gap:8px}
+.timeline-toolbar{height:48px;display:flex;align-items:center;justify-content:flex-end;direction:rtl}
+.add-media{width:48px;height:44px;flex:none;border:1px solid #b6f36a;border-radius:10px;background:#a8f05a;color:#11150b;font-size:31px;line-height:1;font-weight:500;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 12px #0005}
+.add-media:active{transform:scale(.96)}
 .timeline-shell{position:relative;width:100%;height:82px;border:1px solid #292d38;border-radius:9px;background:#101219;overflow:hidden;direction:ltr;touch-action:pan-y}
 .timeline-track{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
 .timeline-track::-webkit-scrollbar{display:none}
@@ -49,7 +50,7 @@ input[type=file]{display:none}
 .center-marker:before,.center-marker:after{content:"";position:absolute;left:50%;width:7px;height:7px;border:1px solid #fff;border-radius:50%;background:#111;transform:translateX(-50%)}
 .center-marker:before{top:-4px}.center-marker:after{bottom:-4px}
 .marker-caption{font-size:10px;color:#707687;letter-spacing:.15px}
-@media(max-height:700px){.workspace{padding:5px 10px}.preview-wrap{gap:5px}.preview-frame{width:min( min(100%,230px), calc((100dvh - 210px) * 9 / 16));max-height:calc(100dvh - 210px)}.editor-controls{margin-top:5px;gap:6px}.add-video{height:36px}.timeline-shell{height:68px}.video-clip{height:42px}.marker-caption{font-size:9px}}
+@media(max-height:700px){.workspace{padding:5px 10px}.preview-wrap{gap:5px}.preview-frame{width:min( min(100%,230px), calc((100dvh - 210px) * 9 / 16));max-height:calc(100dvh - 210px)}.editor-controls{margin-top:5px;gap:5px}.timeline-toolbar{height:42px}.add-media{width:44px;height:40px;font-size:29px}.timeline-shell{height:68px}.video-clip{height:42px}.marker-caption{font-size:9px}}
 @media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}.preview-frame{width:min(100%,300px)}}
 </style>
 </head>
@@ -72,8 +73,10 @@ input[type=file]{display:none}
       </div>
       <div class="marker-caption">المؤشر ثابت في المنتصف</div>
       <div class="editor-controls">
-        <label class="add-video" for="video-picker"><span aria-hidden="true">＋</span> إضافة فيديو</label>
-        <input id="video-picker" type="file" accept="video/*">
+        <div class="timeline-toolbar">
+          <label class="add-media" for="media-picker" aria-label="إضافة فيديو أو صورة" title="إضافة فيديو أو صورة">＋</label>
+        </div>
+        <input id="media-picker" type="file" accept="video/*,image/*">
         <div class="timeline-shell" aria-label="مسار الفيديو">
           <div class="timeline-track" id="timeline-track"><div class="track-content" id="track-content"></div></div>
           <div class="timeline-empty" id="timeline-empty">أضف فيديو لبدء المسار</div>
@@ -86,7 +89,7 @@ input[type=file]{display:none}
 </main>
 <script>
 (() => {
-  const picker = document.getElementById('video-picker');
+  const picker = document.getElementById('media-picker');
   const frame = document.querySelector('.preview-frame');
   const track = document.getElementById('timeline-track');
   const content = document.getElementById('track-content');
@@ -96,36 +99,53 @@ input[type=file]{display:none}
 
   picker.addEventListener('change', () => {
     const file = picker.files && picker.files[0];
-    if (!file || !file.type.startsWith('video/')) return;
+    if (!file || (!file.type.startsWith('video/') && !file.type.startsWith('image/'))) return;
     if (activeUrl) URL.revokeObjectURL(activeUrl);
     activeUrl = URL.createObjectURL(file);
-    const video = document.createElement('video');
-    video.className = 'preview-video';
-    video.src = activeUrl;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    video.muted = true;
-    frame.querySelector('.preview-video')?.remove();
-    frame.appendChild(video);
-    frame.classList.add('has-video');
-    video.addEventListener('loadedmetadata', () => {
-      const duration = Number.isFinite(video.duration) ? video.duration : 0;
-      const clip = document.createElement('div');
-      clip.className = 'video-clip';
-      clip.style.width = Math.max(170, Math.min(900, duration * 42)) + 'px';
-      const icon = document.createElement('span');
-      icon.className = 'clip-icon'; icon.textContent = '▶';
-      const name = document.createElement('span');
-      name.className = 'clip-name'; name.textContent = file.name;
-      const time = document.createElement('span');
-      time.className = 'clip-duration'; time.textContent = formatTime(duration);
-      clip.append(icon, name, time);
-      content.replaceChildren(clip);
-      empty.style.display = 'none';
-      durationLabel.textContent = formatTime(duration);
-      track.scrollLeft = 0;
-    }, { once: true });
-    video.load();
+    frame.querySelector('.preview-video, .preview-image')?.remove();
+    const clip = document.createElement('div');
+    clip.className = 'video-clip';
+    const icon = document.createElement('span');
+    icon.className = 'clip-icon';
+    const name = document.createElement('span');
+    name.className = 'clip-name'; name.textContent = file.name;
+    const time = document.createElement('span');
+    time.className = 'clip-duration';
+    clip.append(icon, name, time);
+    content.replaceChildren(clip);
+    empty.style.display = 'none';
+    track.scrollLeft = 0;
+
+    if (file.type.startsWith('video/')) {
+      const video = document.createElement('video');
+      video.className = 'preview-video';
+      video.src = activeUrl;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.muted = true;
+      icon.textContent = '▶';
+      frame.appendChild(video);
+      frame.classList.add('has-video');
+      video.addEventListener('loadedmetadata', () => {
+        const duration = Number.isFinite(video.duration) ? video.duration : 0;
+        clip.style.width = Math.max(170, Math.min(900, duration * 42)) + 'px';
+        time.textContent = formatTime(duration);
+        durationLabel.textContent = formatTime(duration);
+      }, { once: true });
+      video.load();
+    } else {
+      const img = document.createElement('img');
+      img.className = 'preview-image';
+      img.src = activeUrl;
+      img.alt = file.name;
+      img.style.cssText = 'position:absolute;z-index:1;width:100%;height:100%;object-fit:contain;background:#000';
+      icon.textContent = '▧';
+      clip.style.width = '210px';
+      time.textContent = 'صورة';
+      durationLabel.textContent = 'صورة';
+      frame.appendChild(img);
+      frame.classList.add('has-video');
+    }
   });
 
   function formatTime(seconds) {
