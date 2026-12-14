@@ -37,6 +37,7 @@ jobs:
           cp -R ui-lab _site/ui-lab
           cp README.md _site/README.md
 
+      # Upload exactly once per fresh workflow run; avoid retrying a partially uploaded deploy job.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
