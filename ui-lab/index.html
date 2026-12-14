@@ -11,6 +11,26 @@
 html,body{margin:0;min-height:100%;background:#07080c;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 body{min-height:100dvh;padding-bottom:env(safe-area-inset-bottom)}
 button{font:inherit;color:inherit}
+input[type=file]{display:none}
+.editor-controls{width:min(100%,360px);margin-top:18px;display:flex;flex-direction:column;gap:12px}
+.add-video{height:42px;border:1px solid #b6f36a;border-radius:9px;background:#a8f05a;color:#11150b;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.add-video:active{transform:scale(.985)}
+.timeline-shell{position:relative;width:100%;height:82px;border:1px solid #292d38;border-radius:9px;background:#101219;overflow:hidden;direction:ltr;touch-action:pan-y}
+.timeline-track{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
+.timeline-track::-webkit-scrollbar{display:none}
+.timeline-track.dragging{cursor:grabbing}
+.track-content{height:100%;min-width:100%;display:flex;align-items:center;padding-left:50%;padding-right:30px}
+.video-clip{height:48px;min-width:170px;flex:none;border:1px solid #a8f05a;border-radius:5px;background:linear-gradient(135deg,#27351d,#172018);color:#f5f6fa;display:flex;align-items:center;gap:8px;padding:0 10px;overflow:hidden;white-space:nowrap;font-size:11px}
+.video-clip .clip-icon{font-size:17px;color:#b9f779}
+.video-clip .clip-name{overflow:hidden;text-overflow:ellipsis}
+.video-clip .clip-duration{margin-left:auto;color:#c5d0b8;font-variant-numeric:tabular-nums}
+.timeline-playhead{position:absolute;z-index:3;left:50%;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 5px #fff9;pointer-events:none}
+.timeline-playhead:before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #fff}
+.timeline-empty{position:absolute;inset:0;display:grid;place-items:center;color:#777e8e;font-size:10px;pointer-events:none}
+.timeline-caption{display:flex;justify-content:space-between;color:#747b8b;font-size:10px;padding:0 2px}
+.preview-video{position:absolute;z-index:1;width:100%;height:100%;object-fit:contain;background:#000}
+.preview-frame.has-video:before,.preview-frame.has-video .preview-placeholder{display:none}
+
 .app{width:min(100%,520px);min-height:100dvh;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 .topbar{height:54px;flex:none;display:grid;grid-template-columns:44px 1fr 74px;align-items:center;padding:0 12px;border-bottom:1px solid var(--line);background:#0d0f15}
 .back{width:36px;height:36px;border:0;background:transparent;font-size:25px;line-height:1;color:#e6e8ef}
@@ -51,8 +71,80 @@ button{font:inherit;color:inherit}
         <div class="center-marker" aria-hidden="true"></div>
       </div>
       <div class="marker-caption">المؤشر ثابت في المنتصف</div>
+      <div class="editor-controls">
+        <label class="add-video" for="video-picker"><span aria-hidden="true">＋</span> إضافة فيديو</label>
+        <input id="video-picker" type="file" accept="video/*">
+        <div class="timeline-shell" aria-label="مسار الفيديو">
+          <div class="timeline-track" id="timeline-track"><div class="track-content" id="track-content"></div></div>
+          <div class="timeline-empty" id="timeline-empty">أضف فيديو لبدء المسار</div>
+          <div class="timeline-playhead" aria-hidden="true"></div>
+        </div>
+        <div class="timeline-caption"><span>الفيديو</span><span id="video-duration">00:00</span></div>
+      </div>
     </div>
   </section>
 </main>
+<script>
+(() => {
+  const picker = document.getElementById('video-picker');
+  const frame = document.querySelector('.preview-frame');
+  const track = document.getElementById('timeline-track');
+  const content = document.getElementById('track-content');
+  const empty = document.getElementById('timeline-empty');
+  const durationLabel = document.getElementById('video-duration');
+  let activeUrl = null;
+
+  picker.addEventListener('change', () => {
+    const file = picker.files && picker.files[0];
+    if (!file || !file.type.startsWith('video/')) return;
+    if (activeUrl) URL.revokeObjectURL(activeUrl);
+    activeUrl = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.className = 'preview-video';
+    video.src = activeUrl;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.muted = true;
+    frame.querySelector('.preview-video')?.remove();
+    frame.appendChild(video);
+    frame.classList.add('has-video');
+    video.addEventListener('loadedmetadata', () => {
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      const clip = document.createElement('div');
+      clip.className = 'video-clip';
+      clip.style.width = Math.max(170, Math.min(900, duration * 42)) + 'px';
+      const icon = document.createElement('span');
+      icon.className = 'clip-icon'; icon.textContent = '▶';
+      const name = document.createElement('span');
+      name.className = 'clip-name'; name.textContent = file.name;
+      const time = document.createElement('span');
+      time.className = 'clip-duration'; time.textContent = formatTime(duration);
+      clip.append(icon, name, time);
+      content.replaceChildren(clip);
+      empty.style.display = 'none';
+      durationLabel.textContent = formatTime(duration);
+      track.scrollLeft = 0;
+    }, { once: true });
+    video.load();
+  });
+
+  function formatTime(seconds) {
+    const s = Math.max(0, Math.floor(seconds || 0));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  let dragging = false, startX = 0, startScroll = 0;
+  track.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    dragging = true; startX = event.clientX; startScroll = track.scrollLeft;
+    track.classList.add('dragging'); track.setPointerCapture(event.pointerId);
+  });
+  track.addEventListener('pointermove', event => {
+    if (dragging) track.scrollLeft = startScroll - (event.clientX - startX);
+  });
+  const stopDrag = () => { dragging = false; track.classList.remove('dragging'); };
+  track.addEventListener('pointerup', stopDrag);
+  track.addEventListener('pointercancel', stopDrag);
+})();
+</script>
 </body>
 </html>
