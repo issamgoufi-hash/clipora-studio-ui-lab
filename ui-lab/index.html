@@ -102,18 +102,32 @@ input[type=file]{display:none}
   let currentVideo = null;
   let isScrubbing = false;
   let playFrame = 0;
+  let seekFrame = 0;
   const pixelsPerSecond = 42;
+
+  function timelineMaxScroll() {
+    return Math.max(0, track.scrollWidth - track.clientWidth);
+  }
 
   function syncTimelineToVideo() {
     if (!currentVideo || isScrubbing) return;
-    track.scrollLeft = currentVideo.currentTime * pixelsPerSecond;
+    const duration = currentVideo.duration;
+    if (Number.isFinite(duration) && duration > 0) {
+      track.scrollLeft = (currentVideo.currentTime / duration) * timelineMaxScroll();
+    }
     if (!currentVideo.paused && !currentVideo.ended) playFrame = requestAnimationFrame(syncTimelineToVideo);
   }
 
   function syncVideoToTimeline() {
-    if (!currentVideo || !Number.isFinite(currentVideo.duration)) return;
-    const nextTime = Math.max(0, Math.min(currentVideo.duration, track.scrollLeft / pixelsPerSecond));
-    if (Math.abs(currentVideo.currentTime - nextTime) > 0.025) currentVideo.currentTime = nextTime;
+    if (!currentVideo || !Number.isFinite(currentVideo.duration) || seekFrame) return;
+    seekFrame = requestAnimationFrame(() => {
+      seekFrame = 0;
+      if (!currentVideo || !Number.isFinite(currentVideo.duration)) return;
+      const maxScroll = timelineMaxScroll();
+      const progress = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
+      const nextTime = Math.max(0, Math.min(currentVideo.duration, progress * currentVideo.duration));
+      if (Math.abs(currentVideo.currentTime - nextTime) > 0.04) currentVideo.currentTime = nextTime;
+    });
   }
 
   track.addEventListener('scroll', () => {
@@ -172,6 +186,7 @@ input[type=file]{display:none}
       video.muted = false;
       currentVideo = video;
       video.addEventListener('ended', () => {
+        track.scrollLeft = timelineMaxScroll();
         playToggle.textContent = '▶';
         playToggle.setAttribute('aria-label', 'تشغيل');
       });
