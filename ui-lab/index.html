@@ -502,7 +502,7 @@ $('audioFromVideoFile').onchange=async e=>{
   sourceNode.connect(analyser);analyser.connect(silentGain);silentGain.connect(context.destination);
   const mimeCandidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
   const mimeType=typeof MediaRecorder.isTypeSupported==='function'?mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type)):'';
-  recorder=new MediaRecorder(destination.stream,mimeType?{mimeType}:undefined);
+  try{recorder=new MediaRecorder(destination.stream,mimeType?{mimeType}:undefined)}catch(_){recorder=new MediaRecorder(destination.stream)}
   recorder.addEventListener('dataavailable',event=>{if(event.data&&event.data.size)chunks.push(event.data)});
   recorder.addEventListener('stop',()=>resolveStopped(),{once:true});
   recorder.addEventListener('error',()=>rejectStopped(new Error('حدث خطأ أثناء تسجيل الصوت المستخرج')),{once:true});
