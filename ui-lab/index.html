@@ -479,47 +479,68 @@ $('audioFile').onchange=e=>{
 $('audioFromVideoFile').onchange=async e=>{
  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
  if(!window.MediaRecorder||!(window.AudioContext||window.webkitAudioContext)){
-  toast('هذا المتصفح لا يدعم استخراج الصوت مباشرة');return;
+  toast('استخراج الصوت غير مدعوم في هذا المتصفح');return;
  }
  const AudioCtx=window.AudioContext||window.webkitAudioContext;
- const sourceURL=URL.createObjectURL(f);
- const extractor=document.createElement('video');
- extractor.preload='auto';extractor.playsInline=true;extractor.src=sourceURL;
- let context=null,recorder=null,sourceNode=null;
- const chunks=[];
- toast('جارٍ استخراج الصوت من الفيديو...');
+ const sourceURL=URL.createObjectURL(f),extractor=document.createElement('video');
+ extractor.preload='auto';extractor.playsInline=true;extractor.loop=false;
+ let context=null,sourceNode=null,recorder=null,timeoutId=0,monitorId=0;
+ const chunks=[];let peak=0,finished=false,resolveStopped,rejectStopped;
+ const stopped=new Promise((resolve,reject)=>{resolveStopped=resolve;rejectStopped=reject});
+ const stopRecorder=()=>{if(recorder&&recorder.state==='recording'){try{recorder.stop()}catch(_){}}};
+ const metadata=new Promise((resolve,reject)=>{
+  extractor.addEventListener('loadedmetadata',resolve,{once:true});
+  extractor.addEventListener('error',()=>reject(new Error('تعذر فتح ملف الفيديو؛ جرّب MP4 أو MOV')),{once:true});
+ });
  try{
-  await new Promise((resolve,reject)=>{
-   if(extractor.readyState>=1&&extractor.duration)resolve();
-   else{
-    extractor.addEventListener('loadedmetadata',resolve,{once:true});
-    extractor.addEventListener('error',()=>reject(new Error('تعذر قراءة الفيديو')), {once:true});
-   }
-  });
-  if(!isFinite(extractor.duration)||extractor.duration<=0)throw new Error('مدة الفيديو غير صالحة');
   context=new AudioCtx();
   const destination=context.createMediaStreamDestination();
   sourceNode=context.createMediaElementSource(extractor);
+  const analyser=context.createAnalyser();analyser.fftSize=1024;
+  const silentGain=context.createGain();silentGain.gain.value=0;
   sourceNode.connect(destination);
-  const mimeType=['audio/webm;codecs=opus','audio/webm'].find(type=>MediaRecorder.isTypeSupported(type));
+  sourceNode.connect(analyser);analyser.connect(silentGain);silentGain.connect(context.destination);
+  const mimeCandidates=['audio/webm;codecs=opus','audio/webm','audio/mp4'];
+  const mimeType=typeof MediaRecorder.isTypeSupported==='function'?mimeCandidates.find(type=>MediaRecorder.isTypeSupported(type)):'';
   recorder=new MediaRecorder(destination.stream,mimeType?{mimeType}:undefined);
   recorder.addEventListener('dataavailable',event=>{if(event.data&&event.data.size)chunks.push(event.data)});
-  const stopped=new Promise((resolve,reject)=>{
-   recorder.addEventListener('stop',resolve,{once:true});
-   recorder.addEventListener('error',()=>reject(new Error('تعذر تسجيل الصوت المستخرج')),{once:true});
-   extractor.addEventListener('ended',()=>{if(recorder.state==='recording')recorder.stop()},{once:true});
+  recorder.addEventListener('stop',()=>resolveStopped(),{once:true});
+  recorder.addEventListener('error',()=>rejectStopped(new Error('حدث خطأ أثناء تسجيل الصوت المستخرج')),{once:true});
+  const buffer=new Uint8Array(analyser.fftSize);
+  const sampleAudio=()=>{
+   if(!recorder||recorder.state!=='recording')return;
+   analyser.getByteTimeDomainData(buffer);
+   for(let i=0;i<buffer.length;i++)peak=Math.max(peak,Math.abs(buffer[i]-128));
+   monitorId=requestAnimationFrame(sampleAudio);
+  };
+  extractor.addEventListener('ended',stopRecorder,{once:true});
+  extractor.addEventListener('timeupdate',()=>{
+   if(isFinite(extractor.duration)&&extractor.duration>0&&extractor.currentTime>=extractor.duration-.12)stopRecorder();
   });
+  extractor.src=sourceURL;
   recorder.start(250);
-  await context.resume();
-  await extractor.play();
+  const resumePromise=context.resume();
+  const playPromise=extractor.play();
+  toast('جارٍ استخراج الصوت... اترك الفيديو حتى ينتهي');
+  await Promise.all([metadata,resumePromise,playPromise]);
+  if(!isFinite(extractor.duration)||extractor.duration<=0)throw new Error('مدة الفيديو غير صالحة');
+  timeoutId=setTimeout(stopRecorder,Math.ceil(extractor.duration*1000)+10000);
+  monitorId=requestAnimationFrame(sampleAudio);
   await stopped;
-  if(!chunks.length)throw new Error('لم يتم العثور على صوت قابل للاستخراج');
-  const audioBlob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
-  setAudioTrack(audioBlob,f.name.replace(/\.[^.]+$/,'')+'.webm','extracted');
+  finished=true;
+  if(monitorId)cancelAnimationFrame(monitorId);
+  if(!chunks.length)throw new Error('لم ينتج المتصفح ملفاً صوتياً من هذا الفيديو');
+  if(peak<2)throw new Error('لم نعثر على صوت مسموع داخل الفيديو؛ تأكد أن الفيديو يحتوي على صوت');
+  const type=recorder.mimeType||chunks[0].type||'audio/webm';
+  const audioBlob=new Blob(chunks,{type});
+  if(!audioBlob.size)throw new Error('ملف الصوت الناتج فارغ');
+  setAudioTrack(audioBlob,f.name.replace(/\.[^.]+$/,'')+(type.includes('mp4')?'.m4a':'.webm'),'extracted');
  }catch(error){
-  toast(error&&error.message?error.message:'فشل استخراج الصوت من الفيديو');
+  if(!finished)stopRecorder();
+  if(monitorId)cancelAnimationFrame(monitorId);
+  toast(error&&error.message?error.message:'تعذر استخراج الصوت؛ جرّب فيديو بصيغة MP4');
  }finally{
-  try{if(recorder&&recorder.state==='recording')recorder.stop()}catch(_){}
+  if(timeoutId)clearTimeout(timeoutId);
   try{extractor.pause();extractor.removeAttribute('src');extractor.load()}catch(_){}
   try{if(sourceNode)sourceNode.disconnect()}catch(_){}
   try{if(context)await context.close()}catch(_){}
@@ -593,10 +614,10 @@ function cliporaApplyLayer(layer,time){
   }else if(t>last.time){values={...last.values}}
  }
  layer.currentValues=values;
- const transform='translate(calc(-50% + '+values.x+'px),calc(-50% + '+values.y+'px)) scale('+(values.scale/100)+') rotate('+values.rotation+'deg)';
+ const transform=layer.id==='main'?'translate('+values.x+'px,'+values.y+'px) scale('+(values.scale/100)+') rotate('+values.rotation+'deg)':'translate(calc(-50% + '+values.x+'px),calc(-50% + '+values.y+'px)) scale('+(values.scale/100)+') rotate('+values.rotation+'deg)';
  if(layer.id==='main'){
-  video.style.transform=transform;video.style.opacity=String(values.opacity/100);
-  const scrub=$('scrubPreview');scrub.style.transform=transform;scrub.style.opacity=String(values.opacity/100);
+  video.style.transform=transform;video.style.transformOrigin='center center';video.style.opacity=String(values.opacity/100);
+  const scrub=$('scrubPreview');scrub.style.transform=transform;scrub.style.transformOrigin='center center';scrub.style.opacity=String(values.opacity/100);
  }else if(layer.element){
   layer.element.style.transform=transform;layer.element.style.opacity=String(values.opacity/100);
   const active=time>=layer.start&&time<=layer.start+layer.duration;
@@ -699,7 +720,7 @@ function cliporaRenderKeyframePanel(){
  const c=$('toolControl'),layer=cliporaSelected();if(!layer){c.innerHTML='<div class="layer-empty-note">أضف فيديو أولاً لاستخدام الإطارات المفتاحية.</div>';return}
  const values=layer.currentValues||layer.props,now=cliporaNow(),has=(layer.keyframes||[]).some(k=>Math.abs(k.time-now)<.04);
  c.innerHTML='<div class="keyframe-panel"><div class="keyframe-toolbar"><button class="keyframe-add" id="addKeyframe">◆ إضافة إطار مفتاحي</button><button id="removeKeyframe">إزالة إطار عند المؤشر</button></div><div class="keyframe-meta"><span>'+layer.name+'</span><span>'+fmt(now)+' · '+(layer.keyframes||[]).length+' إطار</span></div>'+[['scale','الحجم',25,250,1],['rotation','الدوران',-180,180,1],['x','أفقي',-200,200,1],['y','عمودي',-200,200,1],['opacity','الشفافية',0,100,1]].map(([key,label,min,max,step])=>'<label class="keyframe-row"><span>'+label+'</span><input type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+Math.round(values[key]??layer.props[key])+'" data-prop="'+key+'"><output>'+Math.round(values[key]??layer.props[key])+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px')+'</output></label>').join('')+'</div>';
- c.querySelectorAll('[data-prop]').forEach(input=>input.oninput=()=>{const key=input.dataset.prop,val=+input.value;let at=(layer.keyframes||[]).find(k=>Math.abs(k.time-now)<.04);if(layer.keyframes.length&&!at){at={time:now,values:{...(layer.currentValues||layer.props)}};layer.keyframes.push(at);layer.keyframes.sort((a,b)=>a.time-b.time)}if(at)at.values[key]=val;else layer.props[key]=val;input.nextElementSibling.textContent=val+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px');cliporaApplyAll(now);cliporaRenderLayerTracks()});
+ c.querySelectorAll('[data-prop]').forEach(input=>input.oninput=()=>{const key=input.dataset.prop,val=+input.value,t=cliporaNow();let at=(layer.keyframes||[]).find(k=>Math.abs(k.time-t)<.04);if(layer.keyframes.length&&!at){at={time:t,values:{...(layer.currentValues||layer.props)}};layer.keyframes.push(at);layer.keyframes.sort((a,b)=>a.time-b.time)}if(at)at.values[key]=val;else layer.props[key]=val;input.nextElementSibling.textContent=val+(key==='scale'||key==='opacity'?'%':key==='rotation'?'°':'px');cliporaApplyAll(t);cliporaRenderLayerTracks()});
  $('addKeyframe').onclick=()=>{const t=cliporaNow();layer.keyframes=layer.keyframes||[];const existing=layer.keyframes.find(k=>Math.abs(k.time-t)<.04);const valuesNow=layer.currentValues||layer.props;if(existing)existing.values={...valuesNow};else layer.keyframes.push({time:t,values:{...valuesNow}});layer.keyframes.sort((a,b)=>a.time-b.time);cliporaRenderKeyframePanel();cliporaRenderLayerTracks();toast('تمت إضافة إطار مفتاحي عند '+fmt(t))};
  $('removeKeyframe').onclick=()=>{const before=layer.keyframes.length;layer.keyframes=layer.keyframes.filter(k=>Math.abs(k.time-now)>=.04);if(before===layer.keyframes.length)toast('لا يوجد إطار عند هذا الموضع');else{cliporaRenderKeyframePanel();cliporaRenderLayerTracks();cliporaApplyAll(now);toast('تم حذف الإطار المفتاحي')}};
 }
