@@ -127,9 +127,9 @@ input[type=file]{display:none}
   }
 
   function syncTimelineToVideo() {
-    // A playback frame already queued before pointerdown must never move
-    // the timeline while the user's finger is controlling it.
-    if (!currentVideo || isScrubbing || dragging) return;
+    // Only active playback may drive the timeline. A queued animation frame
+    // after pause must not snap the user's final scrub position backwards.
+    if (!currentVideo || currentVideo.paused || currentVideo.ended || isScrubbing || dragging) return;
     const duration = currentVideo.duration;
     if (Number.isFinite(duration) && duration > 0) {
       track.scrollLeft = (currentVideo.currentTime / duration) * clipEndScroll();
@@ -400,7 +400,7 @@ input[type=file]{display:none}
       if (!dragState || pendingScrubX === null || !currentVideo?.duration) return;
       const delta = pendingScrubX - dragState.startX;
       const maxScroll = clipEndScroll();
-      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll + delta));
+      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll - delta));
       track.scrollLeft = nextScroll;
       const progress = maxScroll > 0 ? nextScroll / maxScroll : 0;
       desiredSeekTime = progress * currentVideo.duration;
@@ -423,7 +423,7 @@ input[type=file]{display:none}
     if (dragState && pendingScrubX !== null && currentVideo?.duration) {
       const delta = pendingScrubX - dragState.startX;
       const maxScroll = clipEndScroll();
-      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll + delta));
+      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll - delta));
       track.scrollLeft = nextScroll;
       desiredSeekTime = (maxScroll > 0 ? nextScroll / maxScroll : 0) * currentVideo.duration;
     }
