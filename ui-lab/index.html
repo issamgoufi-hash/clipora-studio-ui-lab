@@ -32,6 +32,7 @@ input[type=file]{display:none}
 .timeline-empty{position:absolute;inset:0;display:grid;place-items:center;color:#777e8e;font-size:10px;pointer-events:none}
 .timeline-caption{display:flex;justify-content:space-between;color:#747b8b;font-size:10px;padding:0 2px}
 .preview-video{position:absolute;z-index:1;width:100%;height:100%;object-fit:contain;background:#000}
+#scrub-preview{position:absolute;z-index:3;inset:0;width:100%;height:100%;object-fit:contain;background:#000;display:none;pointer-events:none}
 .preview-frame.has-video:before,.preview-frame.has-video .preview-placeholder{display:none}
 
 .app{width:min(100%,520px);height:100dvh;min-height:0;margin:auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
@@ -63,6 +64,7 @@ input[type=file]{display:none}
   <section class="workspace" aria-label="مساحة المعاينة">
     <div class="preview-wrap">
       <div class="preview-frame" aria-label="شاشة معاينة الفيديو">
+        <canvas id="scrub-preview" aria-hidden="true"></canvas>
         <div class="preview-placeholder">
           <div class="preview-icon" aria-hidden="true">▶</div>
           <strong>شاشة المعاينة</strong>
@@ -105,6 +107,13 @@ input[type=file]{display:none}
   let seekFrame = 0;
   let seekInProgress = false;
   let desiredSeekTime = null;
+  let scrubFrames = [];
+  let scrubBuildId = 0;
+  let pendingScrubX = null;
+  let scrubRaf = 0;
+  let dragState = null;
+  const scrubCanvas = document.getElementById('scrub-preview');
+  const scrubContext = scrubCanvas.getContext('2d', { alpha: false });
   const pixelsPerSecond = 42;
 
   function clipEndScroll() {
@@ -126,6 +135,115 @@ input[type=file]{display:none}
     if (!currentVideo.paused && !currentVideo.ended) playFrame = requestAnimationFrame(syncTimelineToVideo);
   }
 
+  function storeScrubFrame(time, image) {
+    let low = 0, high = scrubFrames.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (scrubFrames[mid].time < time) low = mid + 1;
+      else high = mid;
+    }
+    scrubFrames.splice(low, 0, { time, image });
+  }
+
+  async function buildScrubFrames(url, duration, videoWidth, videoHeight) {
+    const buildId = ++scrubBuildId;
+    scrubFrames.forEach(frame => frame.image.close?.());
+    scrubFrames = [];
+    const source = document.createElement('video');
+    source.muted = true; source.playsInline = true; source.preload = 'auto'; source.src = url;
+    try {
+      await new Promise((resolve, reject) => {
+        if (source.readyState >= 1) return resolve();
+        source.addEventListener('loadedmetadata', resolve, { once: true });
+        source.addEventListener('error', reject, { once: true });
+      });
+      await new Promise((resolve, reject) => {
+        let done = false, callbackId = 0, fallbackRaf = 0, lastTime = -1, captures = 0;
+        const maxFrames = Math.min(1200, Math.ceil(duration * 24) + 1);
+        const width = 240, height = Math.max(1, Math.round(width * videoHeight / videoWidth));
+        const canvas = typeof OffscreenCanvas !== 'undefined'
+          ? new OffscreenCanvas(width, height)
+          : Object.assign(document.createElement('canvas'), { width, height });
+        const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (callbackId && source.cancelVideoFrameCallback) source.cancelVideoFrameCallback(callbackId);
+          if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
+          resolve();
+        };
+        const capture = mediaTime => {
+          if (done || buildId !== scrubBuildId || source.readyState < 2 || captures >= maxFrames || mediaTime - lastTime < 1 / 24) return;
+          lastTime = mediaTime;
+          try {
+            ctx.drawImage(source, 0, 0, width, height);
+            const save = image => {
+              if (buildId !== scrubBuildId) { image.close?.(); return; }
+              storeScrubFrame(mediaTime, image);
+              captures++;
+            };
+            if (typeof createImageBitmap === 'function') createImageBitmap(canvas).then(save).catch(() => {});
+            else {
+              const copy = document.createElement('canvas');
+              copy.width = width; copy.height = height;
+              copy.getContext('2d').drawImage(canvas, 0, 0);
+              save(copy);
+            }
+          } catch (error) {}
+        };
+        if (source.requestVideoFrameCallback) {
+          const onFrame = (now, metadata) => {
+            if (done) return;
+            capture(metadata.mediaTime);
+            if (source.ended || metadata.mediaTime >= duration - .02 || captures >= maxFrames) return finish();
+            callbackId = source.requestVideoFrameCallback(onFrame);
+          };
+          callbackId = source.requestVideoFrameCallback(onFrame);
+        } else {
+          const tick = () => {
+            if (done) return;
+            capture(source.currentTime || 0);
+            if (source.ended || source.currentTime >= duration - .02 || captures >= maxFrames) return finish();
+            fallbackRaf = requestAnimationFrame(tick);
+          };
+          fallbackRaf = requestAnimationFrame(tick);
+        }
+        source.addEventListener('ended', finish, { once: true });
+        source.addEventListener('error', reject, { once: true });
+        source.play().catch(reject);
+      });
+    } catch (error) {
+      // Keep the native video preview available if frame extraction is unsupported.
+    } finally {
+      source.pause(); source.removeAttribute('src'); source.load();
+    }
+  }
+
+  function showScrubFrame(time) {
+    if (!scrubFrames.length) return false;
+    let low = 0, high = scrubFrames.length - 1;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (scrubFrames[mid].time < time) low = mid + 1;
+      else high = mid;
+    }
+    const after = scrubFrames[low], before = scrubFrames[Math.max(0, low - 1)];
+    const chosen = before && Math.abs(before.time - time) <= Math.abs(after.time - time) ? before : after;
+    if (!chosen || !chosen.image || Math.abs(chosen.time - time) > .10) return false;
+    scrubCanvas.width = chosen.image.width;
+    scrubCanvas.height = chosen.image.height;
+    scrubContext.clearRect(0, 0, scrubCanvas.width, scrubCanvas.height);
+    scrubContext.drawImage(chosen.image, 0, 0, scrubCanvas.width, scrubCanvas.height);
+    scrubCanvas.style.display = 'block';
+    if (currentVideo) currentVideo.style.opacity = '0';
+    return true;
+  }
+
+  function hideScrubFrame() {
+    scrubCanvas.style.display = 'none';
+    if (currentVideo) currentVideo.style.opacity = '1';
+  }
+
   function applyLatestSeek() {
     if (!currentVideo || seekInProgress || desiredSeekTime === null) return;
     if (Math.abs(currentVideo.currentTime - desiredSeekTime) < 0.02) {
@@ -144,7 +262,7 @@ input[type=file]{display:none}
       const maxScroll = clipEndScroll();
       const progress = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
       desiredSeekTime = Math.max(0, Math.min(currentVideo.duration, progress * currentVideo.duration));
-      applyLatestSeek();
+      if (!showScrubFrame(desiredSeekTime)) applyLatestSeek();
     });
   }
 
@@ -182,6 +300,7 @@ input[type=file]{display:none}
     playToggle.textContent = '▶';
     playToggle.setAttribute('aria-label', 'تشغيل');
     frame.querySelector('.preview-video, .preview-image')?.remove();
+    hideScrubFrame();
     const clip = document.createElement('div');
     clip.className = 'video-clip';
     const icon = document.createElement('span');
@@ -206,7 +325,7 @@ input[type=file]{display:none}
       video.addEventListener('seeking', () => { seekInProgress = true; });
       video.addEventListener('seeked', () => {
         seekInProgress = false;
-        applyLatestSeek();
+        if (!dragging) applyLatestSeek();
       });
       video.addEventListener('ended', () => {
         track.scrollLeft = clipEndScroll();
@@ -231,6 +350,7 @@ input[type=file]{display:none}
         durationLabel.textContent = formatTime(duration);
         track.scrollLeft = 0;
         currentVideo.currentTime = 0;
+        buildScrubFrames(activeUrl, duration, video.videoWidth || 16, video.videoHeight || 9);
       }, { once: true });
       video.load();
     } else {
@@ -254,36 +374,74 @@ input[type=file]{display:none}
     const s = Math.max(0, Math.floor(seconds || 0));
     return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   }
-  let dragging = false, startX = 0, startScroll = 0;
+  let dragging = false;
   track.addEventListener('pointerdown', event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     if (!currentVideo) return;
+    event.preventDefault();
     currentVideo.pause();
     cancelAnimationFrame(playFrame);
     playToggle.textContent = '▶';
     playToggle.setAttribute('aria-label', 'تشغيل');
     dragging = true;
     isScrubbing = true;
-    startX = event.clientX;
-    startScroll = track.scrollLeft;
+    dragState = { startX: event.clientX, startScroll: track.scrollLeft, pointerId: event.pointerId };
+    pendingScrubX = event.clientX;
     track.classList.add('dragging');
-    track.setPointerCapture(event.pointerId);
-    syncVideoToTimeline();
+    try { track.setPointerCapture(event.pointerId); } catch (error) {}
+    scheduleScrubUpdate();
   });
-  track.addEventListener('pointermove', event => {
+  function scheduleScrubUpdate() {
+    if (scrubRaf || !dragging) return;
+    scrubRaf = requestAnimationFrame(() => {
+      scrubRaf = 0;
+      if (!dragState || pendingScrubX === null || !currentVideo?.duration) return;
+      const delta = pendingScrubX - dragState.startX;
+      const maxScroll = clipEndScroll();
+      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll - delta));
+      track.scrollLeft = nextScroll;
+      const progress = maxScroll > 0 ? nextScroll / maxScroll : 0;
+      desiredSeekTime = progress * currentVideo.duration;
+      if (!showScrubFrame(desiredSeekTime)) applyLatestSeek();
+    });
+  }
+  function captureScrubPointer(event) {
+    if (!dragging || !dragState || event.pointerId !== dragState.pointerId) return;
+    event.preventDefault();
+    const samples = event.getCoalescedEvents ? event.getCoalescedEvents() : null;
+    const last = samples && samples.length ? samples[samples.length - 1] : event;
+    pendingScrubX = last.clientX;
+    scheduleScrubUpdate();
+  }
+  track.addEventListener('pointermove', captureScrubPointer, { passive: false });
+  if ('onpointerrawupdate' in window) track.addEventListener('pointerrawupdate', captureScrubPointer, { passive: false });
+  function stopDrag(event) {
     if (!dragging) return;
-    track.scrollLeft = startScroll - (event.clientX - startX);
-    syncVideoToTimeline();
-  });
-  const stopDrag = () => {
-    if (!dragging) return;
+    if (event && Number.isFinite(event.clientX)) pendingScrubX = event.clientX;
+    if (scrubRaf) { cancelAnimationFrame(scrubRaf); scrubRaf = 0; }
+    if (dragState && pendingScrubX !== null && currentVideo?.duration) {
+      const delta = pendingScrubX - dragState.startX;
+      const maxScroll = clipEndScroll();
+      const nextScroll = Math.max(0, Math.min(maxScroll, dragState.startScroll - delta));
+      track.scrollLeft = nextScroll;
+      desiredSeekTime = (maxScroll > 0 ? nextScroll / maxScroll : 0) * currentVideo.duration;
+    }
     dragging = false;
-    track.classList.remove('dragging');
-    syncVideoToTimeline();
     isScrubbing = false;
-  };
+    dragState = null;
+    pendingScrubX = null;
+    track.classList.remove('dragging');
+    if (desiredSeekTime !== null) {
+      hideScrubFrame();
+      applyLatestSeek();
+    }
+    try { if (event) track.releasePointerCapture(event.pointerId); } catch (error) {}
+  }
   track.addEventListener('pointerup', stopDrag);
   track.addEventListener('pointercancel', stopDrag);
+  track.addEventListener('lostpointercapture', () => {
+    if (dragging) { dragging = false; isScrubbing = false; dragState = null; pendingScrubX = null; }
+  });
   currentVideo?.addEventListener('timeupdate', syncTimelineToVideo);
 })();
 </script>
