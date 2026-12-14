@@ -223,7 +223,9 @@ body{padding:0;margin:0;overscroll-behavior:none}
 
 
 /* CapCut-style track geometry: every clip starts exactly at the fixed playhead and grows to the right. */
-.timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
+ .timeline-inner .track{display:block!important;position:relative!important;width:100%!important;direction:ltr!important;padding-right:40px!important;}
+/* The audio lane must stay hidden even when generic timeline track rules set display:block. */
+.timeline-inner .audio-track[hidden]{display:none!important;}
 .timeline-inner .track-name{position:absolute!important;left:-55px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:36px!important;text-align:center!important;}
 .timeline-inner .track .lane{position:relative!important;display:block!important;left:0!important;right:auto!important;width:100%!important;max-width:100%!important;margin:0!important;direction:ltr!important;}
 .timeline-inner .track .video-clip{position:absolute!important;left:0!important;right:auto!important;top:0!important;bottom:0!important;width:100%!important;margin:0!important;}
@@ -366,22 +368,23 @@ async function buildScrubFrames(url,duration){
    let done=false,callbackId=0,fallbackRaf=0,lastTime=-1,captures=0;
    const MAX_FRAMES=1500,MIN_FRAME_GAP=1/90;
    const useOffscreen=typeof OffscreenCanvas!=='undefined';
-   const canvas=useOffscreen?new OffscreenCanvas(320,180):document.createElement('canvas');
-   canvas.width=320;canvas.height=180;
+   const vw=source.videoWidth||16,vh=source.videoHeight||9;
+   const frameScale=Math.min(320/vw,320/vh),frameW=Math.max(1,Math.round(vw*frameScale)),frameH=Math.max(1,Math.round(vh*frameScale));
+   const canvas=useOffscreen?new OffscreenCanvas(frameW,frameH):document.createElement('canvas');
+   canvas.width=frameW;canvas.height=frameH;
    const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
    const finish=()=>{if(done)return;done=true;if(callbackId&&source.cancelVideoFrameCallback)source.cancelVideoFrameCallback(callbackId);if(fallbackRaf)cancelAnimationFrame(fallbackRaf);resolve()};
    const capture=(mediaTime)=>{
     if(done||buildId!==scrubBuildId||source.readyState<2||captures>=MAX_FRAMES||mediaTime-lastTime<MIN_FRAME_GAP)return;
     lastTime=mediaTime;
     try{
-     const vw=source.videoWidth||16,vh=source.videoHeight||9,scale=Math.min(320/vw,180/vh),w=vw*scale,h=vh*scale;
-     ctx.fillStyle='#000';ctx.fillRect(0,0,320,180);ctx.drawImage(source,(320-w)/2,(180-h)/2,w,h);
+     ctx.drawImage(source,0,0,frameW,frameH);
      if(useOffscreen&&typeof canvas.transferToImageBitmap==='function'){
       const bitmap=canvas.transferToImageBitmap();
       storeScrubFrame(mediaTime,bitmap);captures++;
      }else{
-      const snapshot=document.createElement('canvas');snapshot.width=320;snapshot.height=180;
-      snapshot.getContext('2d',{alpha:false}).drawImage(canvas,0,0);
+      const snapshot=document.createElement('canvas');snapshot.width=frameW;snapshot.height=frameH;
+      snapshot.getContext('2d',{alpha:false}).drawImage(canvas,0,0,frameW,frameH);
       createImageBitmap(snapshot).then(bitmap=>{
        if(buildId!==scrubBuildId){bitmap.close();return}
        storeScrubFrame(mediaTime,bitmap);captures++;
@@ -421,8 +424,9 @@ function showScrubFrame(time){
  const frame=before&&Math.abs(before.time-time)<=Math.abs(after.time-time)?before:after;
  // Never freeze on an old cached frame when this part of the timeline is not decoded yet.
  if(!frame||!frame.image||Math.abs(frame.time-time)>.075)return false;
- const canvas=$('scrubPreview'),ctx=canvas.getContext('2d');
- ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0,canvas.width,canvas.height);
+ const canvas=$('scrubPreview');
+ if(canvas.width!==frame.image.width||canvas.height!==frame.image.height){canvas.width=frame.image.width;canvas.height=frame.image.height;}
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0,canvas.width,canvas.height);
  canvas.style.display='block';video.style.opacity='0';
  return true;
 }
