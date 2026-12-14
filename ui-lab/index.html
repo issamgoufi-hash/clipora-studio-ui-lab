@@ -22,7 +22,7 @@ input[type=file]{display:none}
 .timeline-track{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;cursor:grab}
 .timeline-track::-webkit-scrollbar{display:none}
 .timeline-track.dragging{cursor:grabbing}
-.track-content{height:100%;min-width:100%;display:flex;align-items:center;padding-left:50%;padding-right:50%}
+.track-content{height:100%;width:max-content;min-width:100%;flex:none;display:flex;align-items:center;padding-left:50%;padding-right:50%}
 .video-clip{height:48px;min-width:170px;flex:none;border:1px solid #a8f05a;border-radius:5px;background:linear-gradient(135deg,#27351d,#172018);color:#f5f6fa;display:flex;align-items:center;gap:8px;padding:0 10px;overflow:hidden;white-space:nowrap;font-size:11px}
 .video-clip .clip-icon{font-size:17px;color:#b9f779}
 .video-clip .clip-name{overflow:hidden;text-overflow:ellipsis}
@@ -108,13 +108,11 @@ input[type=file]{display:none}
   function clipEndScroll() {
     const clip = content.querySelector('.video-clip');
     if (!clip) return 0;
-    const contentStyle = getComputedStyle(content);
-    const leftInset = parseFloat(contentStyle.paddingLeft) || 0;
-    const rightInset = parseFloat(contentStyle.paddingRight) || 0;
-    const clipEnd = leftInset + clip.offsetWidth;
-    const centeredEndScroll = clipEnd - track.clientWidth / 2;
-    const maxNativeScroll = Math.max(0, content.scrollWidth - track.clientWidth);
-    return Math.max(0, Math.min(maxNativeScroll, centeredEndScroll));
+    const clipRect = clip.getBoundingClientRect();
+    const trackRect = track.getBoundingClientRect();
+    const desiredScroll = track.scrollLeft + clipRect.right - trackRect.left - track.clientWidth / 2;
+    const maxNativeScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    return Math.max(0, Math.min(maxNativeScroll, desiredScroll));
   }
 
   function syncTimelineToVideo() {
