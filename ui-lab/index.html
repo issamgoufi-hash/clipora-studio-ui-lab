@@ -103,6 +103,8 @@ input[type=file]{display:none}
   let isScrubbing = false;
   let playFrame = 0;
   let seekFrame = 0;
+  let seekInProgress = false;
+  let desiredSeekTime = null;
   const pixelsPerSecond = 42;
 
   function clipEndScroll() {
@@ -124,6 +126,16 @@ input[type=file]{display:none}
     if (!currentVideo.paused && !currentVideo.ended) playFrame = requestAnimationFrame(syncTimelineToVideo);
   }
 
+  function applyLatestSeek() {
+    if (!currentVideo || seekInProgress || desiredSeekTime === null) return;
+    if (Math.abs(currentVideo.currentTime - desiredSeekTime) < 0.02) {
+      desiredSeekTime = null;
+      return;
+    }
+    seekInProgress = true;
+    currentVideo.currentTime = desiredSeekTime;
+  }
+
   function syncVideoToTimeline() {
     if (!currentVideo || !Number.isFinite(currentVideo.duration) || seekFrame) return;
     seekFrame = requestAnimationFrame(() => {
@@ -131,8 +143,8 @@ input[type=file]{display:none}
       if (!currentVideo || !Number.isFinite(currentVideo.duration)) return;
       const maxScroll = clipEndScroll();
       const progress = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
-      const nextTime = Math.max(0, Math.min(currentVideo.duration, progress * currentVideo.duration));
-      if (Math.abs(currentVideo.currentTime - nextTime) > 0.008) currentVideo.currentTime = nextTime;
+      desiredSeekTime = Math.max(0, Math.min(currentVideo.duration, progress * currentVideo.duration));
+      applyLatestSeek();
     });
   }
 
@@ -191,6 +203,11 @@ input[type=file]{display:none}
       video.preload = 'auto';
       video.muted = false;
       currentVideo = video;
+      video.addEventListener('seeking', () => { seekInProgress = true; });
+      video.addEventListener('seeked', () => {
+        seekInProgress = false;
+        applyLatestSeek();
+      });
       video.addEventListener('ended', () => {
         track.scrollLeft = clipEndScroll();
         playToggle.textContent = '▶';
