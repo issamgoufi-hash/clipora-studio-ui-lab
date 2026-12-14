@@ -105,15 +105,18 @@ input[type=file]{display:none}
   let seekFrame = 0;
   const pixelsPerSecond = 42;
 
-  function timelineMaxScroll() {
-    return Math.max(0, track.scrollWidth - track.clientWidth);
+  function clipEndScroll() {
+    const clip = content.querySelector('.video-clip');
+    if (!clip) return 0;
+    const trackCenter = track.clientWidth / 2;
+    return Math.max(0, clip.offsetLeft + clip.offsetWidth - trackCenter);
   }
 
   function syncTimelineToVideo() {
     if (!currentVideo || isScrubbing) return;
     const duration = currentVideo.duration;
     if (Number.isFinite(duration) && duration > 0) {
-      track.scrollLeft = (currentVideo.currentTime / duration) * timelineMaxScroll();
+      track.scrollLeft = (currentVideo.currentTime / duration) * clipEndScroll();
     }
     if (!currentVideo.paused && !currentVideo.ended) playFrame = requestAnimationFrame(syncTimelineToVideo);
   }
@@ -123,7 +126,7 @@ input[type=file]{display:none}
     seekFrame = requestAnimationFrame(() => {
       seekFrame = 0;
       if (!currentVideo || !Number.isFinite(currentVideo.duration)) return;
-      const maxScroll = timelineMaxScroll();
+      const maxScroll = clipEndScroll();
       const progress = maxScroll > 0 ? track.scrollLeft / maxScroll : 0;
       const nextTime = Math.max(0, Math.min(currentVideo.duration, progress * currentVideo.duration));
       if (Math.abs(currentVideo.currentTime - nextTime) > 0.04) currentVideo.currentTime = nextTime;
@@ -186,7 +189,7 @@ input[type=file]{display:none}
       video.muted = false;
       currentVideo = video;
       video.addEventListener('ended', () => {
-        track.scrollLeft = timelineMaxScroll();
+        track.scrollLeft = clipEndScroll();
         playToggle.textContent = '▶';
         playToggle.setAttribute('aria-label', 'تشغيل');
       });
