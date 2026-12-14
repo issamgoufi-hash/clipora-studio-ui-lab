@@ -251,21 +251,21 @@ async function buildScrubFrames(url,duration){
    let done=false,callbackId=0,fallbackRaf=0,lastTime=-1,captures=0;
    const MAX_FRAMES=1500,MIN_FRAME_GAP=1/90;
    const useOffscreen=typeof OffscreenCanvas!=='undefined';
-   const canvas=useOffscreen?new OffscreenCanvas(320,180):document.createElement('canvas');
-   canvas.width=320;canvas.height=180;
+   const vw=source.videoWidth||16,vh=source.videoHeight||9,scale=Math.min(640/Math.max(vw,vh),1),frameWidth=Math.max(1,Math.round(vw*scale)),frameHeight=Math.max(1,Math.round(vh*scale));
+   const canvas=useOffscreen?new OffscreenCanvas(frameWidth,frameHeight):document.createElement('canvas');
+   canvas.width=frameWidth;canvas.height=frameHeight;
    const ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
    const finish=()=>{if(done)return;done=true;if(callbackId&&source.cancelVideoFrameCallback)source.cancelVideoFrameCallback(callbackId);if(fallbackRaf)cancelAnimationFrame(fallbackRaf);resolve()};
    const capture=(mediaTime)=>{
     if(done||buildId!==scrubBuildId||source.readyState<2||captures>=MAX_FRAMES||mediaTime-lastTime<MIN_FRAME_GAP)return;
     lastTime=mediaTime;
     try{
-     const vw=source.videoWidth||16,vh=source.videoHeight||9,scale=Math.min(320/vw,180/vh),w=vw*scale,h=vh*scale;
-     ctx.fillStyle='#000';ctx.fillRect(0,0,320,180);ctx.drawImage(source,(320-w)/2,(180-h)/2,w,h);
+     ctx.drawImage(source,0,0,frameWidth,frameHeight);
      if(useOffscreen&&typeof canvas.transferToImageBitmap==='function'){
       const bitmap=canvas.transferToImageBitmap();
       storeScrubFrame(mediaTime,bitmap);captures++;
      }else{
-      const snapshot=document.createElement('canvas');snapshot.width=320;snapshot.height=180;
+      const snapshot=document.createElement('canvas');snapshot.width=frameWidth;snapshot.height=frameHeight;
       snapshot.getContext('2d',{alpha:false}).drawImage(canvas,0,0);
       createImageBitmap(snapshot).then(bitmap=>{
        if(buildId!==scrubBuildId){bitmap.close();return}
@@ -306,8 +306,9 @@ function showScrubFrame(time){
  const frame=before&&Math.abs(before.time-time)<=Math.abs(after.time-time)?before:after;
  // Never freeze on an old cached frame when this part of the timeline is not decoded yet.
  if(!frame||!frame.image||Math.abs(frame.time-time)>.075)return false;
- const canvas=$('scrubPreview'),ctx=canvas.getContext('2d');
- ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0,canvas.width,canvas.height);
+ const canvas=$('scrubPreview');
+ if(canvas.width!==frame.image.width||canvas.height!==frame.image.height){canvas.width=frame.image.width;canvas.height=frame.image.height;}
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(frame.image,0,0);
  canvas.style.display='block';video.style.opacity='0';
  return true;
 }
