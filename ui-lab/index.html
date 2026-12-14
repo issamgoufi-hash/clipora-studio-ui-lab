@@ -127,7 +127,9 @@ input[type=file]{display:none}
   }
 
   function syncTimelineToVideo() {
-    if (!currentVideo || isScrubbing) return;
+    // A playback frame already queued before pointerdown must never move
+    // the timeline while the user's finger is controlling it.
+    if (!currentVideo || isScrubbing || dragging) return;
     const duration = currentVideo.duration;
     if (Number.isFinite(duration) && duration > 0) {
       track.scrollLeft = (currentVideo.currentTime / duration) * clipEndScroll();
