@@ -1623,6 +1623,52 @@ button.danger{background:#29171d!important;border-color:#67313d!important;color:
 }
 </style>
 
+
+<style id="clipora-capcut-layout-pass-2">
+/* CapCut-inspired editor workspace layout; visual-only, existing controls and scripts stay intact. */
+.workspace{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 248px!important;
+ gap:12px!important;
+ align-items:stretch!important;
+}
+.preview-wrap{
+ min-height:500px!important;
+ padding:14px!important;
+ background:#080a0f!important;
+}
+.stage{max-height:620px!important}
+.settings{min-width:0!important;gap:10px!important}
+.setting-box{padding:12px!important}
+.timeline{padding:12px!important}
+.timeline-head{padding-bottom:8px!important}
+#timelineTracks{min-height:150px}
+#timelineTracks .track-row{grid-template-columns:88px minmax(0,1fr)!important;gap:7px!important}
+#timelineTracks .track-label{justify-content:center;text-align:center;padding:8px 5px!important}
+#timelineTracks .track-lane{min-height:68px!important}
+#timelineTracks .track-clip{border-radius:7px!important}
+@media(max-width:760px){
+ .app{padding:8px!important}
+ .top{margin-bottom:9px!important}
+ .workspace{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ .preview-wrap{min-height:360px!important;padding:10px!important}
+ .stage{max-height:62vh!important;width:min(100%,270px)!important}
+ .stage.ratio-wide{width:min(100%,100%)!important;max-height:42vh!important}
+ .stage.ratio-square{width:min(100%,340px)!important;max-height:42vh!important}
+ .settings{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important}
+ .setting-box{min-width:0!important;padding:10px!important}
+ .setting-box:first-child{grid-column:1/-1}
+ .notice{grid-column:1/-1}
+ .timeline{padding:10px!important}
+ #timelineTracks .track-row{grid-template-columns:64px minmax(0,1fr)!important}
+ #timelineTracks .track-label{font-size:10px!important}
+}
+@media(max-width:390px){
+ .settings{grid-template-columns:minmax(0,1fr)!important}
+ .setting-box:first-child,.notice{grid-column:auto}
+}
+</style>
+
 </head>
 <body class="clipora-home">
 <section id="cliporaHome" dir="rtl" aria-label="الرئيسية">
