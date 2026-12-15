@@ -1,0 +1,57 @@
+name: Deploy isolated Clipora integration preview
+
+on:
+  push:
+    branches:
+      - integration/capcut-design-preserve-editor
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}preview/ui-lab/
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current main site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production
+
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: integration/capcut-design-preserve-editor
+          path: integration
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Assemble site with isolated preview
+        run: |
+          mkdir -p _site
+          cp production/index.html _site/index.html
+          cp -R production/ui-lab _site/ui-lab
+          cp production/README.md _site/README.md
+          mkdir -p _site/preview/ui-lab
+          cp integration/ui-lab/index.html _site/preview/ui-lab/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy preview
+        id: deployment
+        uses: actions/deploy-pages@v4
