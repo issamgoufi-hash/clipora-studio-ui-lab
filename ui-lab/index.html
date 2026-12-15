@@ -19,6 +19,25 @@
 .add-media svg{width:27px;height:27px;stroke:currentColor;stroke-width:2.5;fill:none;stroke-linecap:round}#mediaInput{display:none}
 .playhead{position:absolute;z-index:4;left:50%;top:0;height:100%;width:2px;background:#fff;box-shadow:0 0 5px #ffffff88;transform:translateX(-50%);pointer-events:none}
 @media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}.track-spacer{width:260px}}
+
+/* CapCut-inspired visual skin; preserves the existing media/timeline DOM and playback logic. */
+.app{position:relative;width:min(100%,520px);padding:0 0 max(8px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 36%,#171b25 0,#0b0d13 56%,#08090d 100%)}
+.app:before{content:"Clipora Studio";width:100%;height:44px;flex:none;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #252a35;background:#10131b;color:#f4f6fb;font-size:14px;font-weight:750;letter-spacing:.15px;direction:ltr}
+.preview-frame{width:min(58vw,340px);max-height:calc(100dvh - 300px);margin-top:clamp(10px,2.4vh,22px);border:1px solid #343a48;border-radius:5px;box-shadow:0 16px 44px #0008}
+.preview-controls{height:46px;padding:0 18px;justify-content:space-around;color:#e7eaf1}
+.control-btn{width:40px;height:42px;border-radius:8px}
+.control-btn:active{background:#252b38}
+.control-btn.play{background:#202633;border:1px solid #3a4354;border-radius:50%}
+.timeline-area{height:clamp(170px,27vh,250px);min-height:170px;margin-top:auto;padding:20px 0 12px;background:#0e1118;border-top:1px solid #272d39}
+.media-track{height:82px;margin-top:15px;border:1px solid #343b49;border-radius:8px;background:#171c26;overflow-x:auto;overscroll-behavior-x:contain}
+.media-items{gap:3px;padding:5px 0}
+.media-clip{height:70px;border:1px solid #465064;border-radius:4px;background:#202633}
+.media-clip.active{border:2px solid #b8f36b}
+.add-media{top:34px;right:10px;width:42px;height:52px;border-radius:8px;background:#f4f5f7;color:#171a20;box-shadow:0 3px 12px #0008}
+.playhead{top:8px;height:90%;width:1.5px;background:#fff;box-shadow:0 0 7px #ffffff99}
+@media(max-height:700px){.app:before{height:38px}.preview-frame{width:min(43vw,260px);max-height:calc(100dvh - 250px);margin-top:8px}.preview-controls{height:38px}.timeline-area{height:190px;min-height:150px;padding-top:12px}.media-track{height:70px;margin-top:12px}.media-clip{height:58px}}
+@media(min-width:521px){.app{border-left:1px solid #1b1d25;border-right:1px solid #1b1d25}.preview-frame{width:min(100%,340px)}}
+
 </style></head><body><main class="app">
 <section class="preview-frame" id="previewFrame" aria-label="شاشة معاينة الفيديو"><img id="scrubPreview" alt="" draggable="false"></section>
 <nav class="preview-controls" aria-label="أزرار المعاينة">
