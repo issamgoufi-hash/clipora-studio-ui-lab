@@ -1,4 +1,4 @@
-name: Deploy isolated Clipora migration preview
+name: Deploy isolated Clipora integration preview
 
 on:
   push:
@@ -27,11 +27,11 @@ jobs:
           ref: main
           path: production
 
-      - name: Checkout migration branch
+      - name: Checkout integration branch
         uses: actions/checkout@v4
         with:
-          ref: migration/capcut-interface
-          path: migration
+          ref: integration/capcut-design-preserve-editor
+          path: integration
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
@@ -45,7 +45,7 @@ jobs:
           cp -R production/ui-lab _site/ui-lab
           cp production/README.md _site/README.md
           mkdir -p _site/preview/ui-lab
-          cp migration/ui-lab/index.html _site/preview/ui-lab/index.html
+          cp integration/ui-lab/index.html _site/preview/ui-lab/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
